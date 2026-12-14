@@ -35,6 +35,23 @@ function readPrefs() {
     }
 }
 
+// Favoritar a música atual: mesmo formato do app (lofi/catalog.js toggleFavorite).
+function toggleFavorite(t) {
+    const prefs = readPrefs();
+    prefs.favorites ??= [];
+    const on = !prefs.favorites.some(f => f.id === t.id);
+    if (on)
+        prefs.favorites.push({ id: t.id, title: t.title ?? t.id, channel: t.channel ?? '', duration: null, thumb: null, live: !!t.live });
+    else
+        prefs.favorites = prefs.favorites.filter(f => f.id !== t.id);
+    GLib.mkdir_with_parents(GLib.path_get_dirname(PREFS), 0o755);
+    GLib.file_set_contents(PREFS, JSON.stringify(prefs));
+    return on;
+}
+
+const isFavorite = id => (readPrefs().favorites ?? []).some(f => f.id === id);
+const starIcon = on => on ? 'starred-symbolic' : 'non-starred-symbolic';
+
 function spawn(argv) {
     try {
         return Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
@@ -92,6 +109,9 @@ class Block extends PanelMenu.Button {
         controls.add_child(this._playBtnWidget);
         controls.add_child(button('media-skip-forward-symbolic', () => this._call('Next')));
         controls.add_child(button('media-playback-stop-symbolic', () => this._call('Stop')));
+        this._starBtn = button('non-starred-symbolic', () => this._toggleStar());
+        this._starBtn.accessible_name = 'Favoritar';
+        controls.add_child(this._starBtn);
         const volRow = new St.BoxLayout({ style: 'spacing: 8px;' });
         volRow.add_child(new St.Icon({ icon_name: 'audio-volume-medium-symbolic', icon_size: 16 }));
         this._slider = new Slider(readPrefs().volume ?? 0.6);
@@ -191,6 +211,7 @@ class Block extends PanelMenu.Button {
         button('media-skip-backward-symbolic', () => this._call('Previous'));
         this._tilePlay = button('media-playback-start-symbolic', () => this._playPause()).child;
         button('media-skip-forward-symbolic', () => this._call('Next'));
+        this._tileStar = button('non-starred-symbolic', () => this._toggleStar()).child;
         this.tile = tile;
     }
 
@@ -201,6 +222,16 @@ class Block extends PanelMenu.Button {
         const title = running ? get('Metadata')?.['xesam:title'] : null;
         const channel = running ? get('Metadata')?.['xesam:artist']?.[0] : null;
         const playing = status === 'Playing';
+        const md = running ? get('Metadata') ?? {} : {};
+        const id = /[?&]v=([\w-]{11})/.exec(md['xesam:url'] ?? '')?.[1];
+        this._track = id && status !== 'Stopped' ? { id, title, channel, live: !!md['ubuntuutils:live'] } : null;
+        const fav = !!this._track && isFavorite(id);
+        this._starBtn.child.icon_name = starIcon(fav);
+        this._starBtn.visible = !!this._track;
+        if (this._tileStar) {
+            this._tileStar.icon_name = starIcon(fav);
+            this._tileStar.get_parent().visible = !!this._track;
+        }
         this._title.text = title ? shorten(title, MAX_TITLE) : '';
         this._title.visible = !!title && status !== 'Stopped';
         this._icon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
@@ -219,6 +250,13 @@ class Block extends PanelMenu.Button {
             this._slider.value = vol;
             this._syncing = false;
         }
+    }
+
+    _toggleStar() {
+        if (!this._track)
+            return;
+        toggleFavorite(this._track);
+        this._sync();
     }
 
     _start(args) {

@@ -7,7 +7,7 @@ import System from 'system';
 
 import { Core, realBackends } from './core.js';
 
-const VERSION = '2.3';
+const VERSION = '2.4';
 const APP_ID = 'io.github.ubuntu_utils.App';
 const appDir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 

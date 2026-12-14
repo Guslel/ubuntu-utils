@@ -16,6 +16,9 @@ LOFI_AUDIO_SINK=fakesink gjs -m "$XDG_DATA_HOME/ubuntu-utils/app/lofi-player.js"
 pausa 2
 ev "$BLOCK._title.visible === true && $BLOCK._title.text === 'tone.webm' && $BLOCK._playBtn.icon_name === 'media-playback-pause-symbolic'" "bloco acompanha o player tocando"
 ev "$BLOCK._tileTitle.text === 'tone.webm'" "tile do menu rápido acompanha o player"
+ev "$BLOCK._starBtn.visible === false" "sem estrela para arquivo local (não é do YouTube)"
+ev "$BLOCK._track = { id: 'abcdefghijk', title: 'Mix X', channel: 'C', live: false }, $BLOCK._toggleStar(), true" "clica na estrela"
+ev "JSON.parse(new TextDecoder().decode(GLib.file_get_contents(GLib.get_user_config_dir() + '/ubuntu-utils/lofi.json')[1])).favorites.some(f => f.id === 'abcdefghijk' && f.title === 'Mix X')" "estrela do bloco salva nos favoritos"
 gdbus call --session -d org.mpris.MediaPlayer2.UbuntuUtilsLofi -o /org/mpris/MediaPlayer2 -m org.mpris.MediaPlayer2.Player.Stop >/dev/null
 pausa 1
 ev "$BLOCK._title.visible === false" "player fechado: bloco volta a parado"
