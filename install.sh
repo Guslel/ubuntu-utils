@@ -7,7 +7,8 @@ DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 DEST=$DATA/ubuntu-utils
 APP_ID=io.github.ubuntu_utils.App
 
-rm -rf "$DEST"
+# Atualizar troca app/ e extension/, mas mantém o yt-dlp já baixado (bin/).
+rm -rf "$DEST/app" "$DEST/extension" "$DEST/uninstall.sh"
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
 cp -r "$SRC/app" "$SRC/extension" "$SRC/uninstall.sh" "$DEST/"
 # Extensão: instala/atualiza sempre. Na primeira instalação ativa só o bloco na barra

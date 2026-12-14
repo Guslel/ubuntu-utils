@@ -2,6 +2,8 @@
 # Instala e desinstala num HOME temporário, sem tocar no dconf real.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# D-Bus só do teste: o install.sh não pode recarregar a extensão do GNOME de verdade.
+[[ "${1:-}" == "--inner" ]] || exec dbus-run-session -- bash "$0" --inner 2>/dev/null
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export HOME=$T XDG_DATA_HOME=$T/.local/share XDG_CONFIG_HOME=$T/.config XDG_CACHE_HOME=$T/.cache GSETTINGS_BACKEND=keyfile
 FAIL=0; N=0
@@ -21,7 +23,9 @@ check '[[ $($GS panel-transparent) == false && $($GS overview-blur) == false ]]'
 K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"
 $K panel-transparent true
 gsettings set org.gnome.shell enabled-extensions "[]"
+mkdir -p $T/.local/share/ubuntu-utils/bin && echo fake > $T/.local/share/ubuntu-utils/bin/yt-dlp
 bash "$ROOT/install.sh" >/dev/null && check 'true' "install idempotente"
+check '[[ -f $T/.local/share/ubuntu-utils/bin/yt-dlp ]]' "atualizar mantém o yt-dlp baixado"
 check '[[ $($GS panel-transparent) == true ]]' "reinstalar não desliga o visual já ligado"
 check '[[ -f $T/.local/share/ubuntu-utils/uninstall.sh ]]' "uninstall.sh copiado (botão Desinstalar)"
 mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js
