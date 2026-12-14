@@ -34,7 +34,7 @@ function fakes({ dock = true, shellKnows = true, backup = {}, enabled = [] } = {
         addToEnabledList: u => { log.added.push(u); on.add(u); },
         install: () => {
             log.installs++;
-            store[EXT_SCHEMA] ??= { 'panel-transparent': V('b', true), 'overview-blur': V('b', true) };
+            store[EXT_SCHEMA] ??= { 'panel-transparent': V('b', true), 'overview-blur': V('b', true), 'lofi-quick-toggle': V('b', false) };
         },
     };
     let saved = JSON.parse(JSON.stringify(backup));
@@ -140,9 +140,9 @@ test('state reflete real', () => {
 test('setAll(false) desliga as três partes', () => {
     const f = fakes();
     f.core.setAll(true);
-    eq(JSON.stringify(f.core.state()), '{"panel":true,"blur":true,"dock":true}', 'tudo ligado');
+    eq(JSON.stringify(f.core.state()), '{"panel":true,"blur":true,"dock":true,"lofi":false}', 'tudo ligado');
     f.core.setAll(false);
-    eq(JSON.stringify(f.core.state()), '{"panel":false,"blur":false,"dock":false}', 'tudo desligado');
+    eq(JSON.stringify(f.core.state()), '{"panel":false,"blur":false,"dock":false,"lofi":false}', 'tudo desligado');
     eq(f.on.has(UUID), false, 'extensão desativada');
 });
 
@@ -152,6 +152,26 @@ test('setAll(false) não mexe no dock que o app nunca tocou', () => {
     f.core.setAll(false);
     eq(f.log.resets.length, 0, 'sem reset');
     eq(f.store[DOCK_SCHEMA]['dock-position'].unpack(), 'LEFT', 'dock do usuário intacto');
+});
+
+test('lofi liga só o botão do menu rápido', () => {
+    const f = fakes({ enabled: [THIRD_PARTY.panel] });
+    f.core.setPart('lofi', true);
+    eq(f.on.has(UUID), true, 'extensão ativa');
+    eq(f.store[EXT_SCHEMA]['lofi-quick-toggle'].unpack(), true, 'chave lofi');
+    eq(f.store[EXT_SCHEMA]['panel-transparent'].unpack(), false, 'barra não liga junto');
+    eq(f.on.has(THIRD_PARTY.panel), true, 'terceiros intocados');
+    eq(f.core.state().lofi, true, 'state.lofi');
+    f.core.setPart('lofi', false);
+    eq(f.on.has(UUID), false, 'extensão desativada sem partes');
+});
+
+test('setAll não mexe no lofi', () => {
+    const f = fakes();
+    f.core.setPart('lofi', true);
+    f.core.setAll(false);
+    eq(f.core.state().lofi, true, 'lofi continua');
+    eq(f.on.has(UUID), true, 'extensão segue ativa pelo lofi');
 });
 
 let fail = 0;

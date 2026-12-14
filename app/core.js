@@ -6,7 +6,7 @@ export const UUID = 'aesthetic@ubuntu-aesthetic';
 export const EXT_SCHEMA = 'org.gnome.shell.extensions.aesthetic';
 export const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 export const THIRD_PARTY = { panel: 'transparent-top-bar@zhanghai.me', blur: 'blur-my-shell@aunetx' };
-const EXT_KEYS = { panel: 'panel-transparent', blur: 'overview-blur' };
+const EXT_KEYS = { panel: 'panel-transparent', blur: 'overview-blur', lofi: 'lofi-quick-toggle' };
 
 const V = (t, v) => new GLib.Variant(t, v);
 export const DOCK_VALUES = {
@@ -36,7 +36,7 @@ export class Core {
     state() {
         const extOn = this._ext.isEnabled(UUID) && this._s.hasSchema(EXT_SCHEMA);
         const key = part => extOn && this._s.get(EXT_SCHEMA, EXT_KEYS[part]).get_boolean();
-        return { panel: key('panel'), blur: key('blur'), dock: this._dockState() };
+        return { panel: key('panel'), blur: key('blur'), dock: this._dockState(), lofi: key('lofi') };
     }
 
     setAll(on) {
@@ -95,7 +95,7 @@ export class Core {
     _extPartOn(part) {
         const backup = this._store.load();
         const third = THIRD_PARTY[part];
-        if (!backup[part]) {
+        if (third && !backup[part]) {
             backup[part] = { thirdPartyWasEnabled: this._ext.isEnabled(third) };
             this._store.save(backup);
         }
@@ -107,7 +107,7 @@ export class Core {
                 this._s.set(EXT_SCHEMA, k, V('b', false));
         }
         this._s.set(EXT_SCHEMA, EXT_KEYS[part], V('b', true));
-        if (this._ext.isEnabled(third))
+        if (third && this._ext.isEnabled(third))
             this._ext.disable(third);
 
         let needsRelogin = false;
