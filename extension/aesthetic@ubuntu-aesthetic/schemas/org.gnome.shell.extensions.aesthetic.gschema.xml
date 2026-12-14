@@ -9,5 +9,9 @@
       <default>true</default>
       <summary>Blur estático do papel de parede no overview e nas pastas de apps</summary>
     </key>
+    <key name="lofi-quick-toggle" type="b">
+      <default>false</default>
+      <summary>Botão Lofi no menu rápido</summary>
+    </key>
   </schema>
 </schemalist>

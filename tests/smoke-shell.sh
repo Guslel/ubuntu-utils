@@ -24,6 +24,7 @@ EXT_DIR="$XDG_DATA_HOME/gnome-shell/extensions/$UUID"
 mkdir -p "$EXT_DIR" "$HOME"
 cp -r "$ROOT/extension/$UUID/." "$EXT_DIR/"
 glib-compile-schemas "$EXT_DIR/schemas"
+mkdir -p "$XDG_DATA_HOME/ubuntu-aesthetic" && cp -r "$ROOT/app" "$XDG_DATA_HOME/ubuntu-aesthetic/"
 
 LOG="$TMP/shell.log"
 gnome-shell --headless --wayland --virtual-monitor 1920x1080 --unsafe-mode >"$LOG" 2>&1 &

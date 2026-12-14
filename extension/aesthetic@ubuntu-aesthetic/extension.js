@@ -2,11 +2,13 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import { PanelTransparency } from './panel.js';
 import { OverviewBlur } from './blur.js';
+import { LofiToggle } from './lofi.js';
 
 // Cada parte liga/desliga ao vivo pela sua chave no GSettings.
 const PARTS = [
     ['panel-transparent', PanelTransparency],
     ['overview-blur', OverviewBlur],
+    ['lofi-quick-toggle', LofiToggle],
 ];
 
 export default class AestheticExtension extends Extension {

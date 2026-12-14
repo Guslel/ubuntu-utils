@@ -30,3 +30,5 @@ pausa 0.5
 ev "$NBLUR === 0" "disable com overview aberto não deixa blur"
 ev "Main.overview.hide(), true" "fecha overview"
 pausa 1
+shell_call EnableExtension "$UUID"
+pausa 0.5
