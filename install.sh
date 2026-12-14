@@ -10,11 +10,23 @@ APP_ID=io.github.ubuntu_utils.App
 rm -rf "$DEST"
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
 cp -r "$SRC/app" "$SRC/extension" "$SRC/uninstall.sh" "$DEST/"
-# Extensão já instalada: atualiza no lugar (o Shell carrega a nova versão no próximo login).
-EXT=$DATA/gnome-shell/extensions/ubuntu-utils@ubuntu-utils
-if [[ -d $EXT ]]; then
-    cp -rT "$SRC/extension/ubuntu-utils@ubuntu-utils" "$EXT"
-    glib-compile-schemas "$EXT/schemas"
+# Extensão: instala/atualiza sempre. Na primeira instalação ativa só o bloco na barra
+# (o visual fica desligado até a pessoa ligar no app). O Shell carrega no próximo login.
+UUID=ubuntu-utils@ubuntu-utils
+EXT=$DATA/gnome-shell/extensions/$UUID
+mkdir -p "$EXT"
+cp -rT "$SRC/extension/$UUID" "$EXT"
+glib-compile-schemas "$EXT/schemas"
+ENABLED=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || echo "@as []")
+if [[ $ENABLED != *"'$UUID'"* ]]; then
+    K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"
+    $K panel-transparent false && $K overview-blur false && $K lofi-quick-toggle true
+    case "$ENABLED" in
+        "@as []"|"[]") ENABLED="['$UUID']" ;;
+        *) ENABLED="${ENABLED%]}, '$UUID']" ;;
+    esac
+    gsettings set org.gnome.shell enabled-extensions "$ENABLED"
+    FIRST=1
 fi
 chmod +x "$DEST/app/ubuntu-utils.js"
 sed "s|@EXEC@|$DEST/app/ubuntu-utils.js|" "$SRC/app/ubuntu-utils.desktop" \
@@ -23,3 +35,5 @@ cp "$SRC/app/icon.svg" "$DATA/icons/hicolor/scalable/apps/$APP_ID.svg"
 update-desktop-database -q "$DATA/applications" 2>/dev/null || true
 gtk-update-icon-cache -q -t "$DATA/icons/hicolor" 2>/dev/null || true
 echo "Ubuntu Utils instalado. Abra pelo menu de apps."
+[[ ${FIRST:-0} == 1 ]] && echo "Saia e entre na sessão uma vez para o bloco aparecer na barra de cima."
+true
