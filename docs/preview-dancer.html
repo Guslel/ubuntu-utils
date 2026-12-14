@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ubuntu Utils: prévia do ícone animado</title>
+<style>
+  body { margin: 0; font-family: Ubuntu, system-ui, sans-serif; background: #1d2b3a; color: #eee; }
+  .wall { padding: 32px; background: linear-gradient(#22405e, #2f5f6f 60%, #5c7f6e); min-height: 100vh; box-sizing: border-box; }
+  h1 { font-weight: 500; font-size: 22px; margin: 0 0 6px; }
+  p.sub { margin: 0 0 28px; color: #e6eef2; }
+  .opt { margin-bottom: 36px; }
+  .opt h2 { font-size: 16px; font-weight: 500; margin: 0 0 10px; }
+  .opt h2 span { color: #d5e0e6; font-weight: 400; }
+  .row { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  /* barra de cima, tamanho real */
+  .bar { display: flex; align-items: center; gap: 14px; height: 32px; padding: 0 12px; background: rgba(0,0,0,.18); border-radius: 8px; font-size: 13px; }
+  .pill { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 12px 0 8px; border-radius: 99px; background: rgba(255,255,255,.16); }
+  .icons { letter-spacing: 8px; }
+  .zoom { background: rgba(0,0,0,.25); border-radius: 12px; padding: 12px; }
+  canvas { image-rendering: pixelated; display: block; }
+  .disc { width: 16px; height: 16px; animation: spin 1.8s linear infinite; }
+  .disc.big { width: 96px; height: 96px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ascii { font-family: "Ubuntu Mono", monospace; font-size: 13px; white-space: pre; min-width: 52px; }
+  .ascii.big { font-size: 40px; min-width: 200px; }
+  .paused { animation-play-state: paused !important; }
+  button { font: inherit; background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wall">
+  <h1>Ícone animado no bloco da barra</h1>
+  <p class="sub">Só anima enquanto a música toca. Pausado ou parado, volta ao ícone normal.
+    <button id="toggle">Pausar a música</button></p>
+
+  <div class="opt">
+    <h2>1. Bichinho 8-bit dançando <span>· 4 quadros, troca 4 vezes por segundo</span></h2>
+    <div class="row">
+      <div class="bar"><div class="pill"><canvas id="cat1" width="16" height="16" style="width:16px;height:16px"></canvas>Retro Lo-fi Jazzy HipHop…</div><span class="icons">◉ ᛒ 🔊 ⏻</span></div>
+      <div class="zoom"><canvas id="cat2" width="16" height="16" style="width:128px;height:128px"></canvas></div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>2. Disco de vinil girando <span>· um desenho só, girado pela placa de vídeo</span></h2>
+    <div class="row">
+      <div class="bar"><div class="pill"><svg class="disc" viewBox="0 0 32 32"><use href="#vinyl"/></svg>Retro Lo-fi Jazzy HipHop…</div><span class="icons">◉ ᛒ 🔊 ⏻</span></div>
+      <div class="zoom"><svg class="disc big" viewBox="0 0 32 32"><use href="#vinyl"/></svg></div>
+    </div>
+  </div>
+
+  <div class="opt">
+    <h2>3. Dancinha de terminal <span>· texto puro, troca 3 vezes por segundo</span></h2>
+    <div class="row">
+      <div class="bar"><div class="pill"><span class="ascii" id="a1"></span>Retro Lo-fi Jazzy HipHop…</div><span class="icons">◉ ᛒ 🔊 ⏻</span></div>
+      <div class="zoom"><span class="ascii big" id="a2"></span></div>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="vinyl">
+      <circle cx="16" cy="16" r="15" fill="#111"/>
+      <circle cx="16" cy="16" r="12" fill="none" stroke="#333" stroke-width=".8"/>
+      <circle cx="16" cy="16" r="9.5" fill="none" stroke="#333" stroke-width=".8"/>
+      <path d="M16 3 A13 13 0 0 1 29 16" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+      <circle cx="16" cy="16" r="5.5" fill="#e95420"/>
+      <circle cx="14.5" cy="14.5" r="1.4" fill="#fff" fill-opacity=".8"/>
+      <circle cx="16" cy="16" r="1" fill="#111"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+// Bichinho 16x16: '#' corpo branco, 'o' olho, 'p' bochecha. 4 quadros.
+const F = [
+`................
+.#..........#...
+.##........##...
+.############.#.
+.#o########o#.#.
+.#####pp#####.#.
+.############.#.
+..##########.#..
+..##########....
+...########.....
+...##....##.....
+..###....###....
+................
+................
+................
+................`,
+`................
+................
+.#..........#...
+.##........##...
+.############...
+.#o########o#...
+.#####pp#####...
+#############...
+.###########....
+..##########....
+...########.....
+...##....##.....
+..###....###....
+................
+................
+................`,
+`................
+...#..........#.
+...##........##.
+.#.############.
+.#.#o########o#.
+.#.#####pp#####.
+.#.############.
+..#.##########..
+....##########..
+.....########...
+.....##....##...
+....###....###..
+................
+................
+................
+................`,
+`................
+................
+...#..........#.
+...##........##.
+...############.
+...#o########o#.
+...#####pp#####.
+...#############
+....###########.
+....##########..
+.....########...
+.....##....##...
+....###....###..
+................
+................
+................`];
+const COLORS = { '#': '#f2f2f2', 'o': '#1b1b1b', 'p': '#ff8fab' };
+function draw(id, f) {
+  const c = document.getElementById(id).getContext('2d');
+  c.clearRect(0, 0, 16, 16);
+  F[f].split('\n').forEach((row, y) => [...row].forEach((ch, x) => {
+    if (COLORS[ch]) { c.fillStyle = COLORS[ch]; c.fillRect(x, y + 2, 1, 1); }
+  }));
+}
+const ASCII = ['♪ ┏(・o・)┛', '♫ ┗(・o・)┓', '♪ ┏(・o・)┓', '♫ ┗(・o・)┛'];
+let playing = true, f = 0, a = 0;
+setInterval(() => { if (playing) { f = (f + 1) % 4; } draw('cat1', playing ? f : 1); draw('cat2', playing ? f : 1); }, 250);
+setInterval(() => { if (playing) a = (a + 1) % 4;
+  for (const id of ['a1', 'a2']) document.getElementById(id).textContent = playing ? ASCII[a] : '⏸ (・_・)'; }, 330);
+document.getElementById('toggle').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? 'Pausar a música' : 'Tocar a música';
+  document.querySelectorAll('.disc').forEach(d => d.classList.toggle('paused', !playing));
+};
+</script>
+</body>
+</html>

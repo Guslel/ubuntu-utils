@@ -35,7 +35,7 @@ export default class AestheticExtension extends Extension {
         const want = this._settings.get_boolean(key);
         const part = this._parts.get(key);
         if (want && !part) {
-            const p = new Part();
+            const p = new Part(this._settings, this.path);
             p.enable();
             this._parts.set(key, p);
         } else if (!want && part) {

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "/home/gustavo/ubuntu-utils/docs/preview-dancer.html"
+        ],
+        "createdAt": "2026-12-14T17:14:48.756Z",
+        "reason": "Claude: text is #e6eef2/#d5e0e6 on a dark #22405e→#2f5f6f gradient (~8:1); checker can't resolve gradient backgrounds. Throwaway preview page."
+      }
+    ]
+  }
+}

@@ -13,5 +13,10 @@
       <default>true</default>
       <summary>Botão Lofi no menu rápido</summary>
     </key>
+    <key name="panel-icon" type="s">
+      <choices><choice value="cat"/><choice value="disc"/><choice value="icon"/></choices>
+      <default>'cat'</default>
+      <summary>Ícone do bloco enquanto toca: gatinho 8-bit, disco girando ou ícone normal</summary>
+    </key>
   </schema>
 </schemalist>

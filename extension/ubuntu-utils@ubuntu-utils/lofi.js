@@ -23,6 +23,7 @@ const CATEGORIES = [['lofi', 'Lofi hip hop'], ['jazz', 'Jazz lofi'], ['chillhop'
     ['synthwave', 'Synthwave'], ['sleep', 'Para dormir']];
 const VISUAL = [['panel', 'Barra transparente'], ['blur', 'Blur no overview'], ['dock', 'Dock central e oculto']];
 const MAX_TITLE = 22;
+const ICON_MODES = [['cat', 'Gatinho 8-bit dançando'], ['disc', 'Disco girando'], ['icon', 'Ícone normal']];
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
@@ -65,8 +66,12 @@ const shorten = (t, n) => t.length > n ? `${t.slice(0, n - 1)}…` : t;
 
 const Block = GObject.registerClass(
 class Block extends PanelMenu.Button {
-    _init() {
+    _init(settings, path) {
         super._init(0.5, 'Ubuntu Utils');
+        this._settings = settings;
+        const icon = n => Gio.FileIcon.new(Gio.File.new_for_path(`${path}/icons/${n}.svg`));
+        this._catFrames = [0, 1, 2, 3].map(i => icon(`cat-${i}`));
+        this._disc = icon('disc');
         this.add_style_class_name('aesthetic-block');
         const box = new St.BoxLayout({ style_class: 'aesthetic-block-box' });
         this._icon = new St.Icon({ icon_name: 'audio-x-generic-symbolic', style_class: 'system-status-icon' });
@@ -74,6 +79,8 @@ class Block extends PanelMenu.Button {
         box.add_child(this._icon);
         box.add_child(this._title);
         this.add_child(box);
+        this._icon.set_pivot_point(0.5, 0.5);
+        this._settings.connectObject('changed::panel-icon', () => this._sync(), this);
         this._buildMenu();
         this._buildTile();
         this._cancel = new Gio.Cancellable();
@@ -142,6 +149,14 @@ class Block extends PanelMenu.Button {
 
         // Visual
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Visual'));
+        const iconMenu = new PopupMenu.PopupSubMenuMenuItem('Ícone da música', true);
+        iconMenu.icon.icon_name = 'emoji-people-symbolic';
+        this._iconItems = ICON_MODES.map(([mode, label]) => {
+            const item = iconMenu.menu.addAction(label, () => this._settings.set_string('panel-icon', mode));
+            item.mode = mode;
+            return item;
+        });
+        this.menu.addMenuItem(iconMenu);
         this._switches = {};
         for (const [part, label] of VISUAL) {
             const item = new PopupMenu.PopupSwitchMenuItem(label, false);
@@ -234,7 +249,7 @@ class Block extends PanelMenu.Button {
         }
         this._title.text = title ? shorten(title, MAX_TITLE) : '';
         this._title.visible = !!title && status !== 'Stopped';
-        this._icon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
+        this._setAnimation(playing);
         this._playBtn.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         if (this._tileTitle) {
             this._tileTitle.text = title ? shorten(title, 30) : 'Lofi';
@@ -250,6 +265,41 @@ class Block extends PanelMenu.Button {
             this._slider.value = vol;
             this._syncing = false;
         }
+    }
+
+    // Gatinho: troca 4 quadros (250 ms). Disco: uma rotação feita pela GPU. Só enquanto toca.
+    _setAnimation(playing) {
+        const mode = this._settings.get_string('panel-icon');
+        for (const item of this._iconItems)
+            item.setOrnament(item.mode === mode ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+        const key = playing ? mode : 'stopped';
+        if (key === this._animKey)
+            return;
+        this._animKey = key;
+        this._stopAnimation();
+        if (key === 'cat') {
+            let f = 0;
+            this._icon.gicon = this._catFrames[0];
+            this._frameId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                f = (f + 1) % 4;
+                this._icon.gicon = this._catFrames[f];
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else if (key === 'disc') {
+            this._icon.gicon = this._disc;
+            this._icon.rotation_angle_z = 0;
+            this._icon.ease({ rotation_angle_z: 360, duration: 1800, mode: Clutter.AnimationMode.LINEAR, repeatCount: -1 });
+        } else {
+            this._icon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
+        }
+    }
+
+    _stopAnimation() {
+        if (this._frameId)
+            GLib.source_remove(this._frameId);
+        this._frameId = 0;
+        this._icon.remove_all_transitions();
+        this._icon.rotation_angle_z = 0;
     }
 
     _toggleStar() {
@@ -285,6 +335,8 @@ class Block extends PanelMenu.Button {
 
     destroy() {
         this._cancel?.cancel();
+        this._stopAnimation();
+        this._settings.disconnectObject(this);
         this._proxy?.disconnectObject(this);
         this._proxy = null;
         this._switches = null;
@@ -294,10 +346,15 @@ class Block extends PanelMenu.Button {
 });
 
 export class LofiToggle {
+    constructor(settings, path) {
+        this._settings = settings;
+        this._path = path;
+    }
+
     enable() {
         if (!GLib.file_test(PLAYER, GLib.FileTest.EXISTS))
             return; // app não instalado
-        this._block = new Block();
+        this._block = new Block(this._settings, this._path);
         Main.panel.addToStatusArea('ubuntu-utils', this._block, 0, 'right');
         this._indicator = new QuickSettings.SystemIndicator();
         this._indicator.quickSettingsItems.push(this._block.tile);
