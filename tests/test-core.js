@@ -146,6 +146,14 @@ test('setAll(false) desliga as três partes', () => {
     eq(f.on.has(UUID), false, 'extensão desativada');
 });
 
+test('setAll(false) não mexe no dock que o app nunca tocou', () => {
+    const f = fakes();
+    f.core.setPart('panel', true);
+    f.core.setAll(false);
+    eq(f.log.resets.length, 0, 'sem reset');
+    eq(f.store[DOCK_SCHEMA]['dock-position'].unpack(), 'LEFT', 'dock do usuário intacto');
+});
+
 let fail = 0;
 tests.forEach(([name, fn], i) => {
     try { fn(); print(`ok ${i + 1} - ${name}`); } catch (e) { fail++; print(`not ok ${i + 1} - ${name} :: ${e.message}`); }

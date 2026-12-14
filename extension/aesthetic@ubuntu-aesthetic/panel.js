@@ -18,7 +18,7 @@ export class PanelTransparency {
         const queue = () => this._queueUpdate();
 
         on(Main.overview, 'showing', queue);
-        on(Main.overview, 'hiding', queue);
+        on(Main.overview, 'hidden', queue);
         on(Main.sessionMode, 'updated', queue);
         on(global.workspace_manager, 'active-workspace-changed', queue);
         on(global.window_group, 'child-added', (_g, actor) => this._watch(actor));

@@ -42,7 +42,11 @@ export class Core {
     setAll(on) {
         let needsRelogin = false;
         for (const part of ['panel', 'blur', 'dock']) {
-            if (part === 'dock' && this._dockState() === null)
+            const dock = part === 'dock' ? this._dockState() : undefined;
+            if (dock === null)
+                continue;
+            // Desligar tudo não reseta um dock que o app nunca configurou.
+            if (!on && dock === false && !this._store.load().dock)
                 continue;
             needsRelogin = this.setPart(part, on).needsRelogin || needsRelogin;
         }
