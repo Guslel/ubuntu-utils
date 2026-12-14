@@ -193,6 +193,10 @@ export async function hasLiveDecoder() {
         const { default: Gst } = await import('gi://Gst?version=1.0');
         if (!Gst.is_initialized())
             Gst.init(null);
+        if (Gst.ElementFactory.find('avdec_aac'))
+            return true;
+        // O componente pode ter sido instalado com o app aberto: relê os plugins.
+        Gst.update_registry();
         return Gst.ElementFactory.find('avdec_aac') !== null;
     } catch {
         return false;

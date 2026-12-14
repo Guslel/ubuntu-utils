@@ -225,6 +225,9 @@ class Player {
             if (token !== this._token)
                 return;
             this._bin.set_state(Gst.State.NULL);
+            // Componente das lives instalado com o player já aberto: relê os plugins.
+            if (!Gst.ElementFactory.find('avdec_aac'))
+                Gst.update_registry();
             this._bin.uri = uri;
             this._bin.set_state(Gst.State.PLAYING);
             this._setStatus('Playing');
