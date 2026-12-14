@@ -1,6 +1,6 @@
 #!/usr/bin/env -S gjs -m
-// Ubuntu Style: visual (barra, blur, dock) e lofi.
-// Uso: ubuntu-aesthetic.js [--version | --off]
+// Ubuntu Utils: visual (barra, blur, dock) e lofi.
+// Uso: ubuntu-utils.js [--version | --off]
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import System from 'system';
@@ -8,11 +8,11 @@ import System from 'system';
 import { Core, realBackends } from './core.js';
 
 const VERSION = '2.0';
-const APP_ID = 'io.github.ubuntu_aesthetic.App';
+const APP_ID = 'io.github.ubuntu_utils.App';
 const appDir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 
 if (ARGV.includes('--version')) {
-    print(`ubuntu-aesthetic ${VERSION}`);
+    print(`ubuntu-utils ${VERSION}`);
     System.exit(0);
 }
 
@@ -86,14 +86,14 @@ app.connect('activate', () => {
     });
     const sideView = new Adw.ToolbarView({ content: list });
     sideView.add_top_bar(new Adw.HeaderBar());
-    split.sidebar = new Adw.NavigationPage({ title: 'Ubuntu Style', child: sideView });
+    split.sidebar = new Adw.NavigationPage({ title: 'Ubuntu Utils', child: sideView });
     const startAt = Math.max(0, SECTIONS.findIndex(([id]) => id === ARGV[ARGV.indexOf('--page') + 1]));
     split.content = pages[SECTIONS[startAt][0]];
     list.select_row(list.get_row_at_index(startAt));
 
     overlay.child = split;
     const win = new Adw.ApplicationWindow({
-        application: app, title: 'Ubuntu Style', content: overlay,
+        application: app, title: 'Ubuntu Utils', content: overlay,
         default_width: 820, default_height: 580, width_request: 360, height_request: 400,
     });
     const bp = new Adw.Breakpoint({ condition: Adw.BreakpointCondition.parse('max-width: 640sp') });

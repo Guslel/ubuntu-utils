@@ -7,11 +7,11 @@ if [[ "${1:-}" != "--inner" ]]; then
     exec env HOME="$T" XDG_CONFIG_HOME="$T/config" XDG_CACHE_HOME="$T/cache" XDG_DATA_HOME="$T/data" \
         LOFI_AUDIO_SINK=fakesink T="$T" dbus-run-session -- bash "$0" --inner
 fi
-BUS=org.mpris.MediaPlayer2.UbuntuStyleLofi
+BUS=org.mpris.MediaPlayer2.UbuntuUtilsLofi
 OBJ=/org/mpris/MediaPlayer2
 P=org.mpris.MediaPlayer2.Player
 PLAYER="$ROOT/app/lofi-player.js"
-PREFS="$T/config/ubuntu-aesthetic/lofi.json"
+PREFS="$T/config/ubuntu-utils/lofi.json"
 FAIL=0; N=0
 check() { N=$((N+1)); if [[ "$1" == "$2" ]]; then echo "ok $N - $3"; else echo "not ok $N - $3 :: '$1' != '$2'"; FAIL=1; fi; }
 owners() { gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus -m org.freedesktop.DBus.ListNames | grep -o "$BUS" | wc -l; }
@@ -19,8 +19,8 @@ waitexit() { for _ in $(seq 1 "$2"); do kill -0 "$1" 2>/dev/null || { echo encer
 cleanup_player() { kill "$1" 2>/dev/null; wait "$1" 2>/dev/null; rm -rf "$T/cache"; }
 
 # yt-dlp falso: MODE=ok|offline, RESOLVE=ok|fail, SLOW=segundos na busca
-mkdir -p "$T/data/ubuntu-aesthetic/bin"
-cat > "$T/data/ubuntu-aesthetic/bin/yt-dlp" <<EOF
+mkdir -p "$T/data/ubuntu-utils/bin"
+cat > "$T/data/ubuntu-utils/bin/yt-dlp" <<EOF
 #!/usr/bin/env bash
 source "$T/fake.env"
 for a in "\$@"; do
@@ -36,7 +36,7 @@ for a in "\$@"; do
 done
 exit 1
 EOF
-chmod +x "$T/data/ubuntu-aesthetic/bin/yt-dlp"
+chmod +x "$T/data/ubuntu-utils/bin/yt-dlp"
 gst-launch-1.0 -q audiotestsrc num-buffers=3000 ! audioconvert ! opusenc ! webmmux ! filesink location="$T/tone.webm"
 
 # 1. Todas as faixas falham: o player desiste e encerra (sem loop infinito).

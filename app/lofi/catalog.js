@@ -132,9 +132,9 @@ export class Lofi {
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
-export const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ubuntu-aesthetic']);
-export const CACHE_DIR = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ubuntu-aesthetic']);
-export const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-aesthetic']);
+export const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ubuntu-utils']);
+export const CACHE_DIR = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ubuntu-utils']);
+export const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-utils']);
 
 export async function runCommand(argv) {
     try {
@@ -149,7 +149,7 @@ export async function runCommand(argv) {
 export async function download(url, path) {
     const { default: Soup } = await import('gi://Soup?version=3.0');
     Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
-    const session = new Soup.Session({ user_agent: 'ubuntu-style' });
+    const session = new Soup.Session({ user_agent: 'ubuntu-utils' });
     const msg = Soup.Message.new('GET', url);
     const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null);
     if (msg.get_status() !== 200)
@@ -206,7 +206,7 @@ export function lofiEnabled(lofi) {
 
 export async function removeLofi(lofi) {
     try {
-        Gio.bus_get_sync(Gio.BusType.SESSION, null).call_sync('org.mpris.MediaPlayer2.UbuntuStyleLofi',
+        Gio.bus_get_sync(Gio.BusType.SESSION, null).call_sync('org.mpris.MediaPlayer2.UbuntuUtilsLofi',
             '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', 'Stop', null, null,
             Gio.DBusCallFlags.NO_AUTO_START, 1000, null);
     } catch {}

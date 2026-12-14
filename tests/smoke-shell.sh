@@ -6,7 +6,7 @@
 #               shell_call <Método> <args gdbus...>
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-UUID=aesthetic@ubuntu-aesthetic
+UUID=ubuntu-utils@ubuntu-utils
 
 if [[ "${1:-}" != "--inner" ]]; then
     TMP=$(mktemp -d)
@@ -24,7 +24,7 @@ EXT_DIR="$XDG_DATA_HOME/gnome-shell/extensions/$UUID"
 mkdir -p "$EXT_DIR" "$HOME"
 cp -r "$ROOT/extension/$UUID/." "$EXT_DIR/"
 glib-compile-schemas "$EXT_DIR/schemas"
-mkdir -p "$XDG_DATA_HOME/ubuntu-aesthetic" && cp -r "$ROOT/app" "$XDG_DATA_HOME/ubuntu-aesthetic/"
+mkdir -p "$XDG_DATA_HOME/ubuntu-utils" && cp -r "$ROOT/app" "$XDG_DATA_HOME/ubuntu-utils/"
 
 LOG="$TMP/shell.log"
 gnome-shell --headless --wayland --virtual-monitor 1920x1080 --unsafe-mode >"$LOG" 2>&1 &

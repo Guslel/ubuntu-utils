@@ -4,7 +4,7 @@
 
 **Goal:** Extensão GNOME própria (barra de cima transparente dinâmica + blur estático do overview/pastas) e um app GTK4 em GJS que liga/desliga cada parte do visual (incluindo o dock), instalável em outros Ubuntus com `./install.sh`.
 
-**Architecture:** A extensão `aesthetic@ubuntu-aesthetic` tem dois módulos internos (painel e blur), cada um ligado/desligado ao vivo por uma chave GSettings do próprio schema. O app separa lógica (`app/core.js`: backup por parte, aplicar/restaurar, ler estado, tudo com backends injetáveis) da janela (`app/ubuntu-aesthetic.js`). Testes de lógica rodam com `gjs -m` usando backends falsos; a extensão é testada num GNOME Shell headless isolado.
+**Architecture:** A extensão `ubuntu-utils@ubuntu-utils` tem dois módulos internos (painel e blur), cada um ligado/desligado ao vivo por uma chave GSettings do próprio schema. O app separa lógica (`app/core.js`: backup por parte, aplicar/restaurar, ler estado, tudo com backends injetáveis) da janela (`app/ubuntu-utils.js`). Testes de lógica rodam com `gjs -m` usando backends falsos; a extensão é testada num GNOME Shell headless isolado.
 
 **Tech Stack:** GJS 1.88 (módulos ES), GNOME Shell 50, GTK 4 + libadwaita 1 (`gi://Gtk?version=4.0`, `gi://Adw?version=1`), Gio.Settings, bash.
 
@@ -12,13 +12,13 @@
 
 ## Global Constraints
 
-- UUID da extensão: `aesthetic@ubuntu-aesthetic`; `shell-version`: `["48", "49", "50", "51"]`; `session-modes`: `["user"]`.
-- Schema da extensão: id `org.gnome.shell.extensions.aesthetic`, path `/org/gnome/shell/extensions/aesthetic/`, chaves booleanas `panel-transparent` (default true) e `overview-blur` (default true).
+- UUID da extensão: `ubuntu-utils@ubuntu-utils`; `shell-version`: `["48", "49", "50", "51"]`; `session-modes`: `["user"]`.
+- Schema da extensão: id `org.gnome.shell.extensions.ubuntu-utils`, path `/org/gnome/shell/extensions/ubuntu-utils/`, chaves booleanas `panel-transparent` (default true) e `overview-blur` (default true).
 - Blur: `Shell.BlurEffect` em modo `ACTOR` (nunca `BACKGROUND`), radius 30, brightness 0.6. Zero efeitos por quadro fora do overview.
 - Barra: classe CSS `aesthetic-transparent` em `Main.panel`; janela a ≤ 5 px lógicos (× scale factor) da borda inferior da barra → barra escura; recálculo agrupado com `GLib.idle_add` (no máximo um pendente).
 - Dock (schema `org.gnome.shell.extensions.dash-to-dock`), valores do visual: `dock-position 'BOTTOM'`, `extend-height false`, `dock-fixed false`, `autohide true`, `intellihide false`, `transparency-mode 'FIXED'`, `background-opacity 0.0`, `customize-alphas true`, `min-alpha 0.0`, `max-alpha 0.0`, `dash-max-icon-size 40`, `show-delay 0.1`, `hide-delay 0.2`.
 - Extensões de terceiros: barra ↔ `transparent-top-bar@zhanghai.me`; blur ↔ `blur-my-shell@aunetx`. Só desativar/reativar, nunca desinstalar.
-- Backup: `~/.config/ubuntu-aesthetic/backup.json`, um objeto por parte (`panel`, `blur`, `dock`).
+- Backup: `~/.config/ubuntu-utils/backup.json`, um objeto por parte (`panel`, `blur`, `dock`).
 - Sem sudo, sem pacotes extras, sem executar via shell no app (usar `Gio.Subprocess` com argv).
 - Textos da interface em português, exatamente: título "Ubuntu Aesthetic"; chaves "Visual aesthetic", "Barra de cima transparente", "Blur no overview e pastas", "Dock central, oculto e transparente"; aviso "Saia e entre na sessão para terminar de aplicar."; dock ausente "Ubuntu Dock não encontrado".
 
@@ -35,11 +35,11 @@
 ### Task 1: Repositório + extensão com barra transparente dinâmica
 
 **Files:**
-- Create: `extension/aesthetic@ubuntu-aesthetic/metadata.json`
-- Create: `extension/aesthetic@ubuntu-aesthetic/extension.js`
-- Create: `extension/aesthetic@ubuntu-aesthetic/panel.js`
-- Create: `extension/aesthetic@ubuntu-aesthetic/stylesheet.css`
-- Create: `extension/aesthetic@ubuntu-aesthetic/schemas/org.gnome.shell.extensions.aesthetic.gschema.xml`
+- Create: `extension/ubuntu-utils@ubuntu-utils/metadata.json`
+- Create: `extension/ubuntu-utils@ubuntu-utils/extension.js`
+- Create: `extension/ubuntu-utils@ubuntu-utils/panel.js`
+- Create: `extension/ubuntu-utils@ubuntu-utils/stylesheet.css`
+- Create: `extension/ubuntu-utils@ubuntu-utils/schemas/org.gnome.shell.extensions.ubuntu-utils.gschema.xml`
 - Create: `tests/smoke-shell.sh`
 - Create: `.gitignore` (ignora `schemas/gschemas.compiled`)
 
@@ -47,7 +47,7 @@
 - Produces: `class PanelTransparency { constructor(); enable(); disable() }` em `panel.js`; `extension.js` exporta a classe default `AestheticExtension` que liga/desliga `PanelTransparency` conforme `panel-transparent` (escuta `changed::panel-transparent`).
 - Produces: `tests/smoke-shell.sh <comando-gdbus...>`: sobe `dbus-run-session -- env GSETTINGS_BACKEND=memory XDG_DATA_HOME=<tmp> gnome-shell --headless --wayland --virtual-monitor 1920x1080 --unsafe-mode`, instala a extensão em `<tmp>/gnome-shell/extensions/`, compila o schema, chama `org.gnome.Shell.Extensions.EnableExtension`, executa as checagens passadas via `org.gnome.Shell.Eval` e falha se o stderr do shell tiver `JS ERROR` ou a extensão terminar em estado de erro. Nunca toca no dconf real.
 
-- [ ] **Step 1:** `git init` em `~/ubuntu-aesthetic`, commit do `docs/`.
+- [ ] **Step 1:** `git init` em `~/ubuntu-utils`, commit do `docs/`.
 - [ ] **Step 2: Escrever o smoke test da barra** em `tests/smoke-shell.sh`, com checagens via `Eval`:
   - sem janelas: `Main.panel.has_style_class_name('aesthetic-transparent') === true`
   - após `gsettings set ... panel-transparent false` (no backend em memória, via Eval com `Gio.Settings`): `=== false`
@@ -61,8 +61,8 @@
 ### Task 2: Blur estático do overview e das pastas
 
 **Files:**
-- Create: `extension/aesthetic@ubuntu-aesthetic/blur.js`
-- Modify: `extension/aesthetic@ubuntu-aesthetic/extension.js` (liga/desliga `OverviewBlur` por `overview-blur`)
+- Create: `extension/ubuntu-utils@ubuntu-utils/blur.js`
+- Modify: `extension/ubuntu-utils@ubuntu-utils/extension.js` (liga/desliga `OverviewBlur` por `overview-blur`)
 - Modify: `tests/smoke-shell.sh` (novas checagens)
 
 **Interfaces:**
@@ -90,13 +90,13 @@
 - Produces (exportados de `app/core.js`):
   - `const DOCK_VALUES` — objeto `{chave: GLib.Variant}` com os valores das Global Constraints.
   - `const THIRD_PARTY = { panel: 'transparent-top-bar@zhanghai.me', blur: 'blur-my-shell@aunetx' }`
-  - `const UUID = 'aesthetic@ubuntu-aesthetic'`
+  - `const UUID = 'ubuntu-utils@ubuntu-utils'`
   - `class Core { constructor({ settings, extensions, backupStore, extensionSource }) }` onde:
-    - `settings`: `{ hasSchema(id): bool, get(id, key): GLib.Variant, set(id, key, variant), reset(id, key) }` (schema da extensão é acessado pelo mesmo objeto, id `org.gnome.shell.extensions.aesthetic`)
+    - `settings`: `{ hasSchema(id): bool, get(id, key): GLib.Variant, set(id, key, variant), reset(id, key) }` (schema da extensão é acessado pelo mesmo objeto, id `org.gnome.shell.extensions.ubuntu-utils`)
     - `extensions`: `{ isEnabled(uuid): bool, shellKnows(uuid): bool, enable(uuid), disable(uuid), addToEnabledList(uuid), install(sourceDir): void }`
     - `backupStore`: `{ load(): object, save(obj) }` (`load` retorna `{}` se ausente/corrompido)
   - Métodos de `Core`: `state(): { panel: bool, blur: bool, dock: bool|null }` (`null` = dock indisponível); `setPart(part: 'panel'|'blur'|'dock', on: bool): { needsRelogin: bool }`; `setAll(on: bool): { needsRelogin: bool }`.
-  - `function realBackends(appDir): { settings, extensions, backupStore, extensionSource }` — implementações reais (Gio.Settings com `SettingsSchemaSource` incluindo `~/.local/share/gnome-shell/extensions/<UUID>/schemas`, `Gio.Subprocess` para `gnome-extensions`, `org.gnome.shell enabled-extensions` para `addToEnabledList`, JSON em `~/.config/ubuntu-aesthetic/backup.json`). `install` copia a extensão e roda `glib-compile-schemas`.
+  - `function realBackends(appDir): { settings, extensions, backupStore, extensionSource }` — implementações reais (Gio.Settings com `SettingsSchemaSource` incluindo `~/.local/share/gnome-shell/extensions/<UUID>/schemas`, `Gio.Subprocess` para `gnome-extensions`, `org.gnome.shell enabled-extensions` para `addToEnabledList`, JSON em `~/.config/ubuntu-utils/backup.json`). `install` copia a extensão e roda `glib-compile-schemas`.
 
 - [ ] **Step 1: Escrever testes** em `tests/test-core.js` (asserções simples com `throw`, saída `ok N - nome`), com backends falsos em memória:
   - `ligar dock salva backup e aplica DOCK_VALUES`: backup.dock contém os valores anteriores; todas as chaves = DOCK_VALUES.
@@ -118,17 +118,17 @@
 ### Task 4: Janela do app
 
 **Files:**
-- Create: `app/ubuntu-aesthetic.js` (executável, `#!/usr/bin/env -S gjs -m`)
-- Create: `app/ubuntu-aesthetic.desktop`
+- Create: `app/ubuntu-utils.js` (executável, `#!/usr/bin/env -S gjs -m`)
+- Create: `app/ubuntu-utils.desktop`
 - Create: `app/icon.svg`
 
 **Interfaces:**
 - Consumes: `Core`, `realBackends(appDir)` de `app/core.js`.
-- Produces: app com id `io.github.ubuntu_aesthetic.App`; `Adw.ApplicationWindow` 420×360, `Adw.PreferencesGroup` com 4 `Adw.SwitchRow` (textos das Global Constraints), `Adw.Banner` com o aviso de relogar (revelado quando algum `setPart` retorna `needsRelogin`, ou quando a extensão está em `enabled-extensions` mas `shellKnows` é false). Ao abrir, as chaves refletem `core.state()`; se `dock === null`, a linha do dock fica insensível com subtítulo "Ubuntu Dock não encontrado". A chave principal fica ligada quando as três partes disponíveis estão ligadas, e chama `setAll`. Atualizar chaves sem disparar handlers em loop (bloquear sinal ou flag).
+- Produces: app com id `io.github.ubuntu_utils.App`; `Adw.ApplicationWindow` 420×360, `Adw.PreferencesGroup` com 4 `Adw.SwitchRow` (textos das Global Constraints), `Adw.Banner` com o aviso de relogar (revelado quando algum `setPart` retorna `needsRelogin`, ou quando a extensão está em `enabled-extensions` mas `shellKnows` é false). Ao abrir, as chaves refletem `core.state()`; se `dock === null`, a linha do dock fica insensível com subtítulo "Ubuntu Dock não encontrado". A chave principal fica ligada quando as três partes disponíveis estão ligadas, e chama `setAll`. Atualizar chaves sem disparar handlers em loop (bloquear sinal ou flag).
 
 - [ ] **Step 1:** Implementar os três arquivos.
-- [ ] **Step 2:** Verificar sintaxe/carga: `gjs -m app/ubuntu-aesthetic.js --version` não deve lançar (tratar `--version` imprimindo `ubuntu-aesthetic 1.0` e saindo antes de abrir a janela).
-- [ ] **Step 3:** `desktop-file-validate app/ubuntu-aesthetic.desktop` → sem erros.
+- [ ] **Step 2:** Verificar sintaxe/carga: `gjs -m app/ubuntu-utils.js --version` não deve lançar (tratar `--version` imprimindo `ubuntu-utils 1.0` e saindo antes de abrir a janela).
+- [ ] **Step 3:** `desktop-file-validate app/ubuntu-utils.desktop` → sem erros.
 - [ ] **Step 4:** Commit `feat: janela do app`.
 
 ### Task 5: Instalação, desinstalação e README
@@ -137,11 +137,11 @@
 - Create: `install.sh`, `uninstall.sh`, `README.md`
 
 **Interfaces:**
-- `install.sh`: copia `app/` e `extension/` para `~/.local/share/ubuntu-aesthetic/`, o `.desktop` (com `Exec` apontando para o caminho instalado) para `~/.local/share/applications/`, o ícone para `~/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_aesthetic.App.svg`. Não aplica o visual. Idempotente.
-- `uninstall.sh`: roda o app em modo `--off` (adicionar à Task 4 o argumento `--off` → `core.setAll(false)` sem janela), remove extensão instalada, arquivos do app e `~/.config/ubuntu-aesthetic/`.
+- `install.sh`: copia `app/` e `extension/` para `~/.local/share/ubuntu-utils/`, o `.desktop` (com `Exec` apontando para o caminho instalado) para `~/.local/share/applications/`, o ícone para `~/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_utils.App.svg`. Não aplica o visual. Idempotente.
+- `uninstall.sh`: roda o app em modo `--off` (adicionar à Task 4 o argumento `--off` → `core.setAll(false)` sem janela), remove extensão instalada, arquivos do app e `~/.config/ubuntu-utils/`.
 - README em português: instalar, levar para outro PC, relogar na primeira vez, comportamento das chaves nesta máquina (design, seção Migração), como desinstalar.
 
-- [ ] **Step 1:** Escrever teste `tests/test-install.sh`: roda `install.sh` e `uninstall.sh` com `HOME=<tmp>` e `GSETTINGS_BACKEND=memory`; confere que os arquivos aparecem e somem e que nada fica em `<tmp>/.local/share/ubuntu-aesthetic`.
+- [ ] **Step 1:** Escrever teste `tests/test-install.sh`: roda `install.sh` e `uninstall.sh` com `HOME=<tmp>` e `GSETTINGS_BACKEND=memory`; confere que os arquivos aparecem e somem e que nada fica em `<tmp>/.local/share/ubuntu-utils`.
 - [ ] **Step 2:** Rodar → FALHA.
 - [ ] **Step 3:** Implementar scripts, `--off` e README.
 - [ ] **Step 4:** Rodar `tests/test-install.sh` e `gjs -m tests/test-core.js` → PASSAM.
@@ -150,5 +150,5 @@
 ### Task 6: Aplicar nesta máquina
 
 - [ ] **Step 1:** `./install.sh` de verdade.
-- [ ] **Step 2:** Abrir o app e ligar barra e blur (o dock já aparece ligado). Confirmar: `gnome-extensions info blur-my-shell@aunetx` e `transparent-top-bar@zhanghai.me` → desativadas; `aesthetic@ubuntu-aesthetic` em `enabled-extensions`; backup com `panel` e `blur` registrando que as de terceiros estavam ativas.
-- [ ] **Step 3:** Pedir ao Gustavo para sair e entrar na sessão e mandar screenshot: barra transparente sem janelas, escura com janela maximizada, Win+A com blur, dock como antes. Conferir `journalctl --user -b | grep -i aesthetic` sem `JS ERROR`.
+- [ ] **Step 2:** Abrir o app e ligar barra e blur (o dock já aparece ligado). Confirmar: `gnome-extensions info blur-my-shell@aunetx` e `transparent-top-bar@zhanghai.me` → desativadas; `ubuntu-utils@ubuntu-utils` em `enabled-extensions`; backup com `panel` e `blur` registrando que as de terceiros estavam ativas.
+- [ ] **Step 3:** Pedir ao usuário para sair e entrar na sessão e mandar screenshot: barra transparente sem janelas, escura com janela maximizada, Win+A com blur, dock como antes. Conferir `journalctl --user -b | grep -i aesthetic` sem `JS ERROR`.

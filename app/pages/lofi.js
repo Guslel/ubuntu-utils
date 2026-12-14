@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 
 import { CATEGORIES, Lofi, realLofiBackends, hasLiveDecoder, runCommand, lofiEnabled, removeLofi, installLofi } from '../lofi/catalog.js';
 
-const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuStyleLofi';
+const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuUtilsLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
 const IFACE = 'org.mpris.MediaPlayer2.Player';
 

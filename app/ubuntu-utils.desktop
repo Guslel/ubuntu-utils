@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Ubuntu Style
+Name=Ubuntu Utils
 Comment=Barra transparente, blur no overview e dock central
 Exec=@EXEC@
-Icon=io.github.ubuntu_aesthetic.App
+Icon=io.github.ubuntu_utils.App
 Categories=Settings;DesktopSettings;GTK;
 Keywords=transparente;blur;dock;barra;visual;
 StartupNotify=true

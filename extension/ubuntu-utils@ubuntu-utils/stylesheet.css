@@ -17,7 +17,7 @@
     background-color: rgba(30, 30, 30, 0.55);
 }
 
-/* Bloco "Ubuntu Style" na barra */
+/* Bloco "Ubuntu Utils" na barra */
 .aesthetic-block-box { spacing: 6px; }
 .aesthetic-block .aesthetic-block-title { font-size: 0.9em; }
 .aesthetic-now { min-width: 280px; }

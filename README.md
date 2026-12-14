@@ -1,4 +1,4 @@
-# Ubuntu Style
+# Ubuntu Utils
 
 Deixa o Ubuntu (GNOME 48–51) com:
 
@@ -16,7 +16,7 @@ Tudo por um app com janela, sem sudo e sem instalar pacotes.
 ./install.sh
 ```
 
-Depois abra **Ubuntu Style** no menu de apps e ligue as chaves.
+Depois abra **Ubuntu Utils** no menu de apps e ligue as chaves.
 
 **Primeira vez numa máquina:** o GNOME só carrega uma extensão nova depois de sair e entrar na sessão. O app avisa quando for preciso. O dock muda na hora.
 
@@ -26,7 +26,7 @@ Copie esta pasta (pendrive, zip, git) e rode `./install.sh` lá.
 
 ## Como as chaves funcionam
 
-Cada chave liga ou desliga uma parte e guarda como ela estava antes, em `~/.config/ubuntu-aesthetic/backup.json`. Desligar volta exatamente ao estado anterior:
+Cada chave liga ou desliga uma parte e guarda como ela estava antes, em `~/.config/ubuntu-utils/backup.json`. Desligar volta exatamente ao estado anterior:
 
 - **Barra:** se o Transparent Top Bar estava ativo, ele é desativado ao ligar e reativado ao desligar.
 - **Blur:** a mesma coisa com o Blur my Shell.
@@ -36,7 +36,7 @@ A tela de bloqueio e o login ficam com o visual padrão do GNOME.
 
 ## Lofi
 
-- Abra a página **Lofi** no app. Na primeira vez ele baixa o `yt-dlp` (cerca de 3 MB) para `~/.local/share/ubuntu-aesthetic/bin/`.
+- Abra a página **Lofi** no app. Na primeira vez ele baixa o `yt-dlp` (cerca de 3 MB) para `~/.local/share/ubuntu-utils/bin/`.
 - **Mixes** (mais de 1 hora) funcionam sem instalar nada: o áudio toca pelo GStreamer do Ubuntu.
 - **Rádios ao vivo** precisam do pacote `gstreamer1.0-libav`. O botão **Ativar** instala, pedindo sua senha uma vez.
 - A música continua com o app fechado e aparece nos controles de mídia (painel do relógio e tela de bloqueio). O processo do player só existe enquanto há música: ao parar, ou depois de 30 minutos pausado, ele se encerra.

@@ -8,7 +8,7 @@ import { DATA_DIR, realLofiBackends, runCommand } from '../lofi/catalog.js';
 
 export function aboutPage({ version, toast }) {
     const { files } = realLofiBackends();
-    const status = new Adw.StatusPage({ icon_name: 'io.github.ubuntu_aesthetic.App', title: 'Ubuntu Style',
+    const status = new Adw.StatusPage({ icon_name: 'io.github.ubuntu_utils.App', title: 'Ubuntu Utils',
         description: `Versão ${version}\nVisual leve para o Ubuntu e lofi direto do YouTube` });
     const clamp = new Adw.Clamp({ maximum_size: 520 });
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 18, margin_bottom: 32, margin_start: 12, margin_end: 12 });
@@ -43,10 +43,10 @@ export function aboutPage({ version, toast }) {
     folder.connect('activated', () => new Gtk.FileLauncher({ file: Gio.File.new_for_path(DATA_DIR) })
         .launch(box.get_root(), null, null));
     actions.add(folder);
-    const remove = new Adw.ButtonRow({ title: 'Desinstalar Ubuntu Style', start_icon_name: 'user-trash-symbolic',
+    const remove = new Adw.ButtonRow({ title: 'Desinstalar Ubuntu Utils', start_icon_name: 'user-trash-symbolic',
         css_classes: ['destructive-action'] });
     remove.connect('activated', () => {
-        const dialog = new Adw.AlertDialog({ heading: 'Desinstalar o Ubuntu Style?',
+        const dialog = new Adw.AlertDialog({ heading: 'Desinstalar o Ubuntu Utils?',
             body: 'O visual é desfeito, a música para e o app, a extensão e as preferências são removidos.',
             close_response: 'cancel', default_response: 'cancel' });
         dialog.add_response('cancel', 'Cancelar');

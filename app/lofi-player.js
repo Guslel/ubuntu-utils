@@ -9,7 +9,7 @@ import System from 'system';
 
 import { Lofi, realLofiBackends, download, CACHE_DIR, CATEGORIES, SkipTrack } from './lofi/catalog.js';
 
-const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuStyleLofi';
+const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuUtilsLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
 const IDLE_EXIT = 30 * 60; // s pausado
 const PLAY_FLAGS = 0x2 | 0x10; // só áudio + volume por software
@@ -61,7 +61,7 @@ class Player {
         this._req = 0;
         this._fails = 0;
 
-        GLib.set_application_name('Ubuntu Style Lofi');
+        GLib.set_application_name('Ubuntu Utils Lofi');
         Gst.init(null);
         this._bin = Gst.ElementFactory.make('playbin3', 'lofi');
         this._bin.flags = PLAY_FLAGS;
@@ -93,10 +93,10 @@ class Player {
 
     _rootImpl() {
         return {
-            Raise: () => Gio.Subprocess.new(['gjs', '-m', GLib.build_filenamev([APP_DIR, 'ubuntu-aesthetic.js'])], 0),
+            Raise: () => Gio.Subprocess.new(['gjs', '-m', GLib.build_filenamev([APP_DIR, 'ubuntu-utils.js'])], 0),
             Quit: () => this.Stop(),
             CanQuit: true, CanRaise: true, HasTrackList: false,
-            Identity: 'Ubuntu Style Lofi', DesktopEntry: 'io.github.ubuntu_aesthetic.App',
+            Identity: 'Ubuntu Utils Lofi', DesktopEntry: 'io.github.ubuntu_utils.App',
             SupportedUriSchemes: ['https', 'http', 'file', 'lofi'], SupportedMimeTypes: ['audio/webm', 'audio/ogg'],
         };
     }
@@ -122,7 +122,7 @@ class Player {
     }
     get Metadata() {
         const t = this._track;
-        const md = { 'mpris:trackid': new GLib.Variant('o', `/io/github/ubuntu_aesthetic/track/${(t?.id ?? 'none').replace(/[^\w]/g, '_')}`) };
+        const md = { 'mpris:trackid': new GLib.Variant('o', `/io/github/ubuntu_utils/track/${(t?.id ?? 'none').replace(/[^\w]/g, '_')}`) };
         if (t) {
             md['xesam:title'] = new GLib.Variant('s', t.title ?? '');
             md['xesam:artist'] = new GLib.Variant('as', [t.channel || 'Lofi']);

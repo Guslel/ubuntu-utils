@@ -7,7 +7,7 @@ if [[ "${1:-}" != "--inner" ]]; then
     exec env HOME="$T" XDG_CONFIG_HOME="$T/config" XDG_CACHE_HOME="$T/cache" XDG_DATA_HOME="$T/data" \
         LOFI_AUDIO_SINK=fakesink T="$T" dbus-run-session -- bash "$0" --inner
 fi
-BUS=org.mpris.MediaPlayer2.UbuntuStyleLofi
+BUS=org.mpris.MediaPlayer2.UbuntuUtilsLofi
 OBJ=/org/mpris/MediaPlayer2
 P=org.mpris.MediaPlayer2.Player
 FAIL=0; N=0
@@ -33,7 +33,7 @@ check "$(owners)" "1" "segundo start reaproveita player"
 check "$([[ $ELAPSED -lt 3000 ]] && echo rapido)" "rapido" "segundo start sai rápido (${ELAPSED}ms)"
 sleep 0.3
 check "$(prop PlaybackStatus)" "(<'Playing'>,)" "segundo start voltou a tocar"
-check "$(grep -o '"volume":0.3' "$T/config/ubuntu-aesthetic/lofi.json" 2>/dev/null)" '"volume":0.3' "volume salvo"
+check "$(grep -o '"volume":0.3' "$T/config/ubuntu-utils/lofi.json" 2>/dev/null)" '"volume":0.3' "volume salvo"
 
 gdbus call --session -d $BUS -o $OBJ -m $P.Stop >/dev/null
 for _ in $(seq 1 30); do kill -0 $PID 2>/dev/null || break; sleep 0.1; done

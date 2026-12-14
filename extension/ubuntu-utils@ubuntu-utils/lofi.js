@@ -1,4 +1,4 @@
-// Bloco "Ubuntu Style" na barra de cima: player de lofi (via MPRIS) e chaves do visual.
+// Bloco "Ubuntu Utils" na barra de cima: player de lofi (via MPRIS) e chaves do visual.
 // Não toca nada aqui: o áudio fica no processo lofi-player.js.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -11,13 +11,13 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
-const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuStyleLofi';
+const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuUtilsLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
 const IFACE = 'org.mpris.MediaPlayer2.Player';
-const APP_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ubuntu-aesthetic', 'app']);
+const APP_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ubuntu-utils', 'app']);
 const PLAYER = GLib.build_filenamev([APP_DIR, 'lofi-player.js']);
-const APP = GLib.build_filenamev([APP_DIR, 'ubuntu-aesthetic.js']);
-const PREFS = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-aesthetic', 'lofi.json']);
+const APP = GLib.build_filenamev([APP_DIR, 'ubuntu-utils.js']);
+const PREFS = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-utils', 'lofi.json']);
 const CATEGORIES = [['lofi', 'Lofi hip hop'], ['jazz', 'Jazz lofi'], ['chillhop', 'Chillhop'],
     ['synthwave', 'Synthwave'], ['sleep', 'Para dormir']];
 const VISUAL = [['panel', 'Barra transparente'], ['blur', 'Blur no overview'], ['dock', 'Dock central e oculto']];
@@ -38,7 +38,7 @@ function spawn(argv) {
     try {
         return Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
     } catch (e) {
-        console.warn(`ubuntu-aesthetic: ${e.message}`);
+        console.warn(`ubuntu-utils: ${e.message}`);
         return null;
     }
 }
@@ -48,7 +48,7 @@ const shorten = (t, n) => t.length > n ? `${t.slice(0, n - 1)}…` : t;
 const Block = GObject.registerClass(
 class Block extends PanelMenu.Button {
     _init() {
-        super._init(0.5, 'Ubuntu Style');
+        super._init(0.5, 'Ubuntu Utils');
         this.add_style_class_name('aesthetic-block');
         const box = new St.BoxLayout({ style_class: 'aesthetic-block-box' });
         this._icon = new St.Icon({ icon_name: 'audio-x-generic-symbolic', style_class: 'system-status-icon' });
@@ -128,7 +128,7 @@ class Block extends PanelMenu.Button {
             this.menu.addMenuItem(item);
         }
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction('Abrir Ubuntu Style', () => spawn(['gjs', '-m', APP]), 'preferences-system-symbolic');
+        this.menu.addAction('Abrir Ubuntu Utils', () => spawn(['gjs', '-m', APP]), 'preferences-system-symbolic');
 
         this.menu.connect('open-state-changed', (_m, open) => open && this._refreshMenu());
     }
@@ -219,7 +219,7 @@ export class LofiToggle {
         if (!GLib.file_test(PLAYER, GLib.FileTest.EXISTS))
             return; // app não instalado
         this._block = new Block();
-        Main.panel.addToStatusArea('ubuntu-style', this._block, 0, 'right');
+        Main.panel.addToStatusArea('ubuntu-utils', this._block, 0, 'right');
     }
 
     disable() {

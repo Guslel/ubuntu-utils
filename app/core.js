@@ -2,8 +2,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-export const UUID = 'aesthetic@ubuntu-aesthetic';
-export const EXT_SCHEMA = 'org.gnome.shell.extensions.aesthetic';
+export const UUID = 'ubuntu-utils@ubuntu-utils';
+export const EXT_SCHEMA = 'org.gnome.shell.extensions.ubuntu-utils';
 export const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 export const THIRD_PARTY = { panel: 'transparent-top-bar@zhanghai.me', blur: 'blur-my-shell@aunetx' };
 const EXT_KEYS = { panel: 'panel-transparent', blur: 'overview-blur', lofi: 'lofi-quick-toggle' };
@@ -152,7 +152,7 @@ function run(argv) {
 
 export function realBackends(appDir) {
     const extDir = GLib.build_filenamev([GLib.get_user_data_dir(), 'gnome-shell', 'extensions', UUID]);
-    const backupPath = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-aesthetic', 'backup.json']);
+    const backupPath = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-utils', 'backup.json']);
     const shell = new Gio.Settings({ schema_id: 'org.gnome.shell' });
     const cache = new Map();
 

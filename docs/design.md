@@ -4,7 +4,7 @@ Data: 2026-12-14
 
 ## Intenção
 
-O Gustavo deixou o Ubuntu dele com um visual "aesthetic" usando duas extensões de terceiros (Blur my Shell e Transparent Top Bar) mais ajustes no Ubuntu Dock. Ele quer:
+O usuário deixou o Ubuntu com um visual "aesthetic" usando duas extensões de terceiros (Blur my Shell e Transparent Top Bar) mais ajustes no Ubuntu Dock. Ele quer:
 
 1. Uma extensão própria, a mais leve possível, que faça só o que ele usa, substituindo as duas de terceiros.
 2. Um app com janela que aplique e desfaça tudo de uma vez, para levar o mesmo visual a outros Ubuntus.
@@ -49,11 +49,11 @@ O Gustavo deixou o Ubuntu dele com um visual "aesthetic" usando duas extensões 
 2. **Python + GTK4.** Peso equivalente; Python-GI não é garantido em instalação mínima.
 3. **Compilado (C/Rust).** Binário menor, mas exige toolchain e build por arquitetura; ganho irrelevante para um app que fica fechado quase sempre.
 
-O Gustavo escolheu a 1.
+O usuário escolheu a 1.
 
 ## Como funciona
 
-### Extensão `aesthetic@ubuntu-aesthetic`
+### Extensão `ubuntu-utils@ubuntu-utils`
 
 - **Barra de cima:** mesma lógica do Transparent Top Bar (zhanghai): escuta `child-added`/`child-removed` do `global.window_group`, `notify::allocation` e `notify::visible` de cada janela, `showing`/`hiding` do overview e `updated` do `sessionMode`, além da troca de workspace. Ao receber o evento, decide se alguma janela do workspace ativo no monitor primário está a ≤ 5 px da barra e liga/desliga a classe `aesthetic-transparent` em `Main.panel`. O CSS da classe deixa o fundo `transparent`, tira o `box-shadow` e adiciona sombra no texto/ícones. Para não recalcular dezenas de vezes por segundo enquanto se arrasta uma janela, o recálculo é agrupado com um `GLib.idle_add` (no máximo um por ciclo).
 - **Blur do overview:** dentro de `Main.layoutManager.overviewGroup`, abaixo do conteúdo do overview, um `Meta.BackgroundActor` do monitor (via `Background.BackgroundManager`, como o próprio GNOME faz) recebe um `Shell.BlurEffect` com `mode: ACTOR` (blur do próprio papel de parede, não do que está atrás → é estático e barato). Um por monitor; recriado quando os monitores mudam (`monitors-changed`). Valores: radius (sigma) 30, brightness 0.6.
@@ -80,11 +80,11 @@ Janela pequena libadwaita (uns 420×360) com:
 ```
 
 - A chave principal liga/desliga as três de uma vez. As três de baixo permitem escolher partes.
-- "Barra de cima" e "Blur" são a mesma extensão: com qualquer uma ligada a extensão fica ativa. Para ligar só uma das duas, a extensão lê duas chaves de GSettings próprias (`panel-transparent`, `overview-blur`) num schema incluído na extensão (`schemas/org.gnome.shell.extensions.aesthetic.gschema.xml`, compilado com `glib-compile-schemas` no install). Mudanças nessas chaves valem na hora, sem relogar.
-- **Modelo de estado (por parte)** *(decisão do construtor)*: cada uma das três partes (barra, blur, dock) liga e desliga sozinha e tem seu próprio backup em `~/.config/ubuntu-aesthetic/backup.json` (um objeto por parte). A chave principal só liga/desliga as três partes juntas; não há botões "Aplicar"/"Desfazer" separados.
+- "Barra de cima" e "Blur" são a mesma extensão: com qualquer uma ligada a extensão fica ativa. Para ligar só uma das duas, a extensão lê duas chaves de GSettings próprias (`panel-transparent`, `overview-blur`) num schema incluído na extensão (`schemas/org.gnome.shell.extensions.ubuntu-utils.gschema.xml`, compilado com `glib-compile-schemas` no install). Mudanças nessas chaves valem na hora, sem relogar.
+- **Modelo de estado (por parte)** *(decisão do construtor)*: cada uma das três partes (barra, blur, dock) liga e desliga sozinha e tem seu próprio backup em `~/.config/ubuntu-utils/backup.json` (um objeto por parte). A chave principal só liga/desliga as três partes juntas; não há botões "Aplicar"/"Desfazer" separados.
 - **Ligar uma parte:**
   1. Se essa parte ainda não tem backup, salva o estado atual dela antes de mudar qualquer coisa: barra → se `transparent-top-bar@zhanghai.me` estava ativa; blur → se `blur-my-shell@aunetx` estava ativa; dock → o valor atual de cada chave do dock listada abaixo.
-  2. Barra ou blur: copia a extensão para `~/.local/share/gnome-shell/extensions/aesthetic@ubuntu-aesthetic/` (se não estiver lá ou a versão for diferente), compila o schema, liga a chave `panel-transparent` ou `overview-blur` e ativa a extensão (`gnome-extensions enable`; se o Shell ainda não a conhece, adiciona o UUID em `org.gnome.shell enabled-extensions` e mostra o aviso de relogar).
+  2. Barra ou blur: copia a extensão para `~/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/` (se não estiver lá ou a versão for diferente), compila o schema, liga a chave `panel-transparent` ou `overview-blur` e ativa a extensão (`gnome-extensions enable`; se o Shell ainda não a conhece, adiciona o UUID em `org.gnome.shell enabled-extensions` e mostra o aviso de relogar).
   3. Barra desativa só o Transparent Top Bar; blur desativa só o Blur my Shell. Cada um só desliga a extensão de terceiros que faz a mesma coisa.
   4. Dock, pelo schema `org.gnome.shell.extensions.dash-to-dock`: `dock-position 'BOTTOM'`, `extend-height false`, `dock-fixed false`, `autohide true`, `intellihide false`, `transparency-mode 'FIXED'`, `background-opacity 0.0`, `customize-alphas true`, `min-alpha 0.0`, `max-alpha 0.0`, `dash-max-icon-size 40`, `show-delay 0.1`, `hide-delay 0.2`.
 - **Desligar uma parte:** restaura o backup dessa parte (reativa a extensão de terceiros correspondente se estava ativa; dock → volta cada chave ao valor salvo) e apaga o backup dela. Barra/blur desligam a chave correspondente; quando as duas ficam desligadas, a extensão é desativada. Sem backup daquela parte: dock → `gsettings reset` das chaves; barra/blur → só desliga a chave/extensão, sem tocar em extensões de terceiros.
@@ -97,17 +97,17 @@ Janela pequena libadwaita (uns 420×360) com:
 Pasta do projeto:
 
 ```
-ubuntu-aesthetic/
+ubuntu-utils/
   install.sh          # instala app + extensão para o usuário atual
   uninstall.sh        # desfaz o visual (se aplicado) e remove tudo
-  app/ubuntu-aesthetic.js
-  app/ubuntu-aesthetic.desktop
+  app/ubuntu-utils.js
+  app/ubuntu-utils.desktop
   app/icon.svg
-  extension/aesthetic@ubuntu-aesthetic/{extension.js,stylesheet.css,metadata.json,schemas/...}
+  extension/ubuntu-utils@ubuntu-utils/{extension.js,stylesheet.css,metadata.json,schemas/...}
   docs/design.md
 ```
 
-`install.sh` copia o app para `~/.local/share/ubuntu-aesthetic/`, o `.desktop` para `~/.local/share/applications/` e o ícone para `~/.local/share/icons/hicolor/scalable/apps/`. Não aplica o visual: isso é feito pelo app. Para levar a outro PC: copiar a pasta (pendrive, git, zip) e rodar `./install.sh`.
+`install.sh` copia o app para `~/.local/share/ubuntu-utils/`, o `.desktop` para `~/.local/share/applications/` e o ícone para `~/.local/share/icons/hicolor/scalable/apps/`. Não aplica o visual: isso é feito pelo app. Para levar a outro PC: copiar a pasta (pendrive, git, zip) e rodar `./install.sh`.
 
 ### Migração nesta máquina
 
