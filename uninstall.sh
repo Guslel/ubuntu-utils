@@ -15,6 +15,7 @@ if [[ -x $DEST/app/ubuntu-utils.js ]]; then
     gjs -m "$DEST/app/ubuntu-utils.js" --off || echo "Aviso: não consegui desfazer o visual automaticamente."
 fi
 rm -rf "$DATA/gnome-shell/extensions/$UUID" "$DEST" "$CONF/ubuntu-utils" "$CACHE/ubuntu-utils" \
+    "$DATA/org.gnome.Ptyxis/palettes/lofi-noite.palette" \
     "$DATA/applications/$APP_ID.desktop" "$DATA/icons/hicolor/scalable/apps/$APP_ID.svg"
 update-desktop-database -q "$DATA/applications" 2>/dev/null || true
 echo "Ubuntu Utils removido."

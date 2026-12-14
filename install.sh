@@ -31,6 +31,16 @@ if [[ $ENABLED != *"'$UUID'"* ]]; then
     esac
     gsettings set org.gnome.shell enabled-extensions "$ENABLED"
 fi
+# Tema Lofi Noite do terminal (Ptyxis). Só vira o tema ativo se o terminal ainda estiver no padrão.
+mkdir -p "$DATA/org.gnome.Ptyxis/palettes"
+cp "$SRC/terminal/lofi-noite.palette" "$DATA/org.gnome.Ptyxis/palettes/"
+PROF=$(gsettings get org.gnome.Ptyxis default-profile-uuid 2>/dev/null | tr -d "'" || true)
+if [[ -n $PROF ]]; then
+    PT=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$PROF/
+    if [[ $(gsettings get $PT palette 2>/dev/null) == "'Ubuntu'" ]]; then
+        gsettings set $PT palette lofi-noite && gsettings set $PT opacity 0.85
+    fi
+fi
 chmod +x "$DEST/app/ubuntu-utils.js"
 sed "s|@EXEC@|$DEST/app/ubuntu-utils.js|" "$SRC/app/ubuntu-utils.desktop" \
     > "$DATA/applications/$APP_ID.desktop"

@@ -9,6 +9,8 @@ export HOME=$T XDG_DATA_HOME=$T/.local/share XDG_CONFIG_HOME=$T/.config XDG_CACH
 FAIL=0; N=0
 check() { N=$((N+1)); if eval "$1"; then echo "ok $N - $2"; else echo "not ok $N - $2"; FAIL=1; fi; }
 
+PT=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/teste/
+gsettings set org.gnome.Ptyxis default-profile-uuid teste
 bash "$ROOT/install.sh" >/dev/null
 check '[[ -x $T/.local/share/ubuntu-utils/app/ubuntu-utils.js ]]' "app instalado"
 check '[[ -f $T/.local/share/ubuntu-utils/extension/ubuntu-utils@ubuntu-utils/extension.js ]]' "extensão copiada"
@@ -21,12 +23,16 @@ check 'gsettings get org.gnome.shell enabled-extensions | grep -q ubuntu-utils@u
 check '[[ $($GS lofi-quick-toggle) == true ]]' "bloco na barra ligado sem abrir o app"
 check '[[ $($GS panel-transparent) == false && $($GS overview-blur) == false ]]' "install não aplica o visual"
 K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"
+check '[[ -f $T/.local/share/org.gnome.Ptyxis/palettes/lofi-noite.palette ]]' "tema Lofi Noite do terminal instalado"
+check '[[ $(gsettings get $PT palette) == *lofi-noite* && $(gsettings get $PT opacity) == 0.8[45]* ]]' "terminal no tema padrão passa a usar Lofi Noite"
 $K panel-transparent true
+gsettings set $PT palette dracula; gsettings set $PT opacity 1.0
 gsettings set org.gnome.shell enabled-extensions "[]"
 mkdir -p $T/.local/share/ubuntu-utils/bin && echo fake > $T/.local/share/ubuntu-utils/bin/yt-dlp
 bash "$ROOT/install.sh" >/dev/null && check 'true' "install idempotente"
 check '[[ -f $T/.local/share/ubuntu-utils/bin/yt-dlp ]]' "atualizar mantém o yt-dlp baixado"
 check '[[ $($GS panel-transparent) == true ]]' "reinstalar não desliga o visual já ligado"
+check '[[ $(gsettings get $PT palette) == *dracula* && $(gsettings get $PT opacity) == 1.0 ]]' "não troca tema do terminal escolhido pela pessoa"
 check '[[ -f $T/.local/share/ubuntu-utils/uninstall.sh ]]' "uninstall.sh copiado (botão Desinstalar)"
 mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js
 bash "$ROOT/install.sh" >/dev/null
@@ -39,4 +45,5 @@ check '[[ ! -e $T/.local/share/applications/io.github.ubuntu_utils.App.desktop ]
 check '[[ ! -e $T/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_utils.App.svg ]]' "ícone removido"
 check '[[ ! -e $T/.config/ubuntu-utils ]]' "backup removido"
 check '[[ ! -e $T/.cache/ubuntu-utils ]]' "cache removido"
+check '[[ ! -e $T/.local/share/org.gnome.Ptyxis/palettes/lofi-noite.palette ]]' "tema do terminal removido"
 exit $FAIL

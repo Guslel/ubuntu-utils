@@ -6,6 +6,7 @@ Deixa o Ubuntu (GNOME 48–51) com:
 - **Blur no overview** (Super / Win+A) e fundo translúcido nas pastas de apps. O blur é estático: só existe com o overview aberto.
 - **Dock central**, escondido (aparece ao passar o mouse embaixo) e 100% transparente.
 - **Lofi do YouTube só em áudio**, sem navegador: mixes por categoria, rádios ao vivo (opcional), favoritos, bloco na barra de cima, controles de mídia do Ubuntu e volume só da música.
+- **Tema Lofi Noite para o terminal** (Ptyxis), com as cores do lofi e 15% de transparência. Só vira o tema ativo se o terminal ainda estiver no padrão do Ubuntu; senão, escolha em ☰ → Preferências → Perfil → Paleta.
 
 Tudo por um app com janela, sem sudo e sem instalar pacotes.
 
