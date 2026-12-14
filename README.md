@@ -40,6 +40,8 @@ A tela de bloqueio e o login ficam com o visual padrão do GNOME.
 - **Mixes** (mais de 1 hora) funcionam sem instalar nada: o áudio toca pelo GStreamer do Ubuntu.
 - **Rádios ao vivo** precisam do pacote `gstreamer1.0-libav`. O botão **Ativar** instala, pedindo sua senha uma vez.
 - A música continua com o app fechado e aparece nos controles de mídia (painel do relógio e tela de bloqueio). O processo do player só existe enquanto há música: ao parar, ou depois de 30 minutos pausado, ele se encerra.
+- **Bloco na barra de cima** (liga na página Lofi): player, categorias, favoritos e as chaves do visual num clique.
+- **Remover o Lofi** no fim da página Lofi apaga o yt-dlp e o cache (favoritos ficam). Para voltar, use **Baixar e ativar**.
 - **Volume só da música** no app, no menu rápido e em Configurações → Som → Níveis de volume.
 - Se o YouTube mudar e algo parar de tocar, o player atualiza o `yt-dlp` sozinho. Também dá para atualizar na página **Sobre**.
 

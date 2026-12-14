@@ -1,7 +1,7 @@
 // gjs -m tests/test-lofi.js
 import System from 'system';
 
-import { Lofi, parseYouTubeId, SkipTrack, CATEGORIES } from '../app/lofi/catalog.js';
+import { Lofi, parseYouTubeId, SkipTrack, CATEGORIES, installLofi, lofiEnabled } from '../app/lofi/catalog.js';
 
 const HOUR = 3600;
 const entry = (id, duration, live = false) => ({
@@ -113,6 +113,19 @@ test('favorito rejeita link inválido e não duplica', async () => {
 
 test('categorias na ordem do design', async () => {
     eq(CATEGORIES.map(c => c.id).join(','), 'lofi,jazz,chillhop,synthwave,sleep', 'ids');
+});
+
+test('reativar o lofi baixa o yt-dlp e mantém favoritos', async () => {
+    const f = fakes();
+    let downloads = 0;
+    f.lofi._files.hasYtDlp = () => false;
+    f.lofi._files.downloadYtDlp = async () => { downloads++; };
+    f.lofi.savePrefs({ ...f.lofi.loadPrefs(), disabled: true, favorites: [{ id: 'jfKfPfyJRdk', title: 'x' }] });
+    eq(lofiEnabled(f.lofi), false, 'desativado');
+    await installLofi(f.lofi);
+    eq(lofiEnabled(f.lofi), true, 'ativado');
+    eq(downloads, 1, 'baixou');
+    eq(f.lofi.loadPrefs().favorites.length, 1, 'favoritos mantidos');
 });
 
 let fail = 0, i = 0;

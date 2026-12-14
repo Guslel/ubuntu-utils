@@ -198,3 +198,23 @@ export async function hasLiveDecoder() {
         return false;
     }
 }
+
+// Lofi pode ser removido (yt-dlp + cache) e baixado de novo; favoritos ficam.
+export function lofiEnabled(lofi) {
+    return !lofi.loadPrefs().disabled;
+}
+
+export async function removeLofi(lofi) {
+    try {
+        Gio.bus_get_sync(Gio.BusType.SESSION, null).call_sync('org.mpris.MediaPlayer2.UbuntuStyleLofi',
+            '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', 'Stop', null, null,
+            Gio.DBusCallFlags.NO_AUTO_START, 1000, null);
+    } catch {}
+    await runCommand(['rm', '-rf', lofi._files.ytDlp, CACHE_DIR]);
+    lofi.savePrefs({ ...lofi.loadPrefs(), disabled: true });
+}
+
+export async function installLofi(lofi) {
+    lofi.savePrefs({ ...lofi.loadPrefs(), disabled: false });
+    await lofi.ensureYtDlp();
+}

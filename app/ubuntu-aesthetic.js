@@ -19,6 +19,23 @@ if (ARGV.includes('--version')) {
 const backends = realBackends(appDir);
 const core = new Core(backends);
 
+// Usado pelo bloco da barra: --state imprime o estado; --set <parte> on|off muda uma parte.
+if (ARGV.includes('--state')) {
+    const { Lofi, realLofiBackends, lofiEnabled } = await import('./lofi/catalog.js');
+    print(JSON.stringify({ ...core.state(), lofiEnabled: lofiEnabled(new Lofi(realLofiBackends())) }));
+    System.exit(0);
+}
+if (ARGV.includes('--set')) {
+    const [part, value] = ARGV.slice(ARGV.indexOf('--set') + 1);
+    if (!['panel', 'blur', 'dock', 'lofi'].includes(part) || !['on', 'off'].includes(value)) {
+        printerr('uso: --set panel|blur|dock|lofi on|off');
+        System.exit(2);
+    }
+    core.setPart(part, value === 'on');
+    Gio.Settings.sync();
+    System.exit(0);
+}
+
 if (ARGV.includes('--off')) {
     core.setAll(false);
     if (core.state().lofi)

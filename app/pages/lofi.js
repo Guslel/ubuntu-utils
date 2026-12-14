@@ -4,7 +4,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 
-import { CATEGORIES, Lofi, realLofiBackends, hasLiveDecoder, runCommand } from '../lofi/catalog.js';
+import { CATEGORIES, Lofi, realLofiBackends, hasLiveDecoder, runCommand, lofiEnabled, removeLofi, installLofi } from '../lofi/catalog.js';
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuStyleLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
@@ -119,7 +119,7 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
 
     // ---- Menu rápido ----
     const qsGroup = new Adw.PreferencesGroup();
-    const qsRow = new Adw.SwitchRow({ title: 'Botão no menu rápido', subtitle: 'Tocar e pausar pelo menu do canto superior direito' });
+    const qsRow = new Adw.SwitchRow({ title: 'Bloco na barra de cima', subtitle: 'Player, categorias, favoritos e visual num clique' });
     qsRow.active = !!core.state().lofi;
     qsRow.connect('notify::active', () => {
         if (qsRow.active === !!core.state().lofi) return;
@@ -129,6 +129,48 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
     });
     qsGroup.add(qsRow);
     prefsPage.add(qsGroup);
+
+    const removeGroup = new Adw.PreferencesGroup();
+    const removeRow = new Adw.ButtonRow({ title: 'Remover o Lofi', start_icon_name: 'user-trash-symbolic' });
+    removeRow.add_css_class('destructive-action');
+    removeRow.connect('activated', () => {
+        const dialog = new Adw.AlertDialog({ heading: 'Remover o Lofi?',
+            body: 'A música para e o yt-dlp e o cache são apagados. Seus favoritos ficam guardados e dá para baixar de novo depois.',
+            close_response: 'cancel', default_response: 'cancel' });
+        dialog.add_response('cancel', 'Cancelar');
+        dialog.add_response('remove', 'Remover');
+        dialog.set_response_appearance('remove', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.connect('response', async (_d, r) => {
+            if (r !== 'remove') return;
+            await removeLofi(lofi);
+            loaded = false;
+            showState();
+            toast('Lofi removido');
+        });
+        dialog.present(prefsPage.get_root());
+    });
+    removeGroup.add(removeRow);
+    prefsPage.add(removeGroup);
+
+    // Estado "removido"
+    const offButton = new Gtk.Button({ label: 'Baixar e ativar', halign: Gtk.Align.CENTER, css_classes: ['pill', 'suggested-action'] });
+    const offPage = new Adw.StatusPage({ icon_name: 'audio-x-generic-symbolic', title: 'Lofi removido',
+        description: 'Baixa o yt-dlp (cerca de 3 MB) e volta a tocar lofi direto do YouTube.', child: offButton });
+    offButton.connect('clicked', async () => {
+        offButton.sensitive = false;
+        offButton.label = 'Baixando…';
+        try {
+            await installLofi(lofi);
+            toast('Lofi pronto');
+        } catch {
+            toast('Não consegui baixar: verifique a internet');
+        }
+        offButton.set({ sensitive: true, label: 'Baixar e ativar' });
+        showState();
+    });
+    const stack = new Gtk.Stack({ transition_type: Gtk.StackTransitionType.CROSSFADE });
+    stack.add_named(prefsPage, 'on');
+    stack.add_named(offPage, 'off');
 
     // ---- listas ----
     const groupRows = new Map();
@@ -290,16 +332,21 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
             sync();
         });
 
-    const view = new Adw.ToolbarView({ content: prefsPage });
+    const view = new Adw.ToolbarView({ content: stack });
     view.add_top_bar(new Adw.HeaderBar());
     const page = new Adw.NavigationPage({ title: 'Lofi', tag: 'lofi', child: view });
     let loaded = false;
-    page.connect('showing', () => {
-        qsRow.active = !!core.state().lofi;
-        if (loaded) return;
+    const showState = () => {
+        const on = lofiEnabled(lofi);
+        stack.visible_child_name = on ? 'on' : 'off';
+        if (!on || loaded) return;
         loaded = true;
         fillFavorites();
         fillCatalog();
+    };
+    page.connect('showing', () => {
+        qsRow.active = !!core.state().lofi;
+        showState();
     });
     page.sync = sync;
     return page;

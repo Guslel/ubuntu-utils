@@ -1,26 +1,33 @@
-// Botão "Lofi" no menu rápido. Fala com o player pelo MPRIS; não toca nada aqui.
+// Bloco "Ubuntu Style" na barra de cima: player de lofi (via MPRIS) e chaves do visual.
+// Não toca nada aqui: o áudio fica no processo lofi-player.js.
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import { QuickMenuToggle, SystemIndicator } from 'resource:///org/gnome/shell/ui/quickSettings.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuStyleLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
 const IFACE = 'org.mpris.MediaPlayer2.Player';
-const ICON = 'audio-x-generic-symbolic';
 const APP_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ubuntu-aesthetic', 'app']);
 const PLAYER = GLib.build_filenamev([APP_DIR, 'lofi-player.js']);
+const APP = GLib.build_filenamev([APP_DIR, 'ubuntu-aesthetic.js']);
 const PREFS = GLib.build_filenamev([GLib.get_user_config_dir(), 'ubuntu-aesthetic', 'lofi.json']);
-const CATALOG = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ubuntu-aesthetic', 'lofi-catalog.json']);
+const CATEGORIES = [['lofi', 'Lofi hip hop'], ['jazz', 'Jazz lofi'], ['chillhop', 'Chillhop'],
+    ['synthwave', 'Synthwave'], ['sleep', 'Para dormir']];
+const VISUAL = [['panel', 'Barra transparente'], ['blur', 'Blur no overview'], ['dock', 'Dock central e oculto']];
+const MAX_TITLE = 22;
 
-function readJSON(path) {
+Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
+
+function readPrefs() {
     try {
-        const [, b] = GLib.file_get_contents(path);
+        const [, b] = GLib.file_get_contents(PREFS);
         return JSON.parse(new TextDecoder().decode(b)) ?? {};
     } catch {
         return {};
@@ -29,86 +36,27 @@ function readJSON(path) {
 
 function spawn(argv) {
     try {
-        Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
+        return Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
     } catch (e) {
         console.warn(`ubuntu-aesthetic: ${e.message}`);
+        return null;
     }
 }
 
-const Toggle = GObject.registerClass(
-class Toggle extends QuickMenuToggle {
-    _init(owner) {
-        super._init({ title: 'Lofi', iconName: ICON, toggleMode: false });
-        this.name = 'aesthetic-lofi';
-        this._owner = owner;
-        this.menu.setHeader(ICON, 'Lofi', 'Música só em áudio, direto do YouTube');
+const shorten = (t, n) => t.length > n ? `${t.slice(0, n - 1)}…` : t;
 
-        // Volume só da música.
-        const volItem = new PopupMenu.PopupBaseMenuItem({ activate: false });
-        volItem.add_child(new St.Icon({ icon_name: 'audio-volume-medium-symbolic', style_class: 'popup-menu-icon' }));
-        this._slider = new Slider(readJSON(PREFS).volume ?? 0.6);
-        this._slider.x_expand = true;
-        this._sliderId = this._slider.connect('notify::value', () => owner.setVolume(this._slider.value));
-        volItem.add_child(this._slider);
-        this.menu.addMenuItem(volItem);
-
-        this._list = new PopupMenu.PopupMenuSection();
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addMenuItem(this._list);
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction('Próxima', () => owner.call('Next'));
-        this.menu.addAction('Parar', () => owner.call('Stop'));
-        this.menu.addAction('Abrir Ubuntu Style', () => spawn(['gjs', '-m', GLib.build_filenamev([APP_DIR, 'ubuntu-aesthetic.js'])]));
-
-        this.connect('clicked', () => owner.playPause());
-        this.menu.connect('open-state-changed', (_m, open) => open && this._fillList());
-    }
-
-    setVolume(v) {
-        this._slider.block_signal_handler(this._sliderId);
-        this._slider.value = v;
-        this._slider.unblock_signal_handler(this._sliderId);
-    }
-
-    _fillList() {
-        this._list.removeAll();
-        const prefs = readJSON(PREFS);
-        const catalog = readJSON(CATALOG);
-        const mixes = catalog[`${prefs.category ?? 'lofi'}:mix`]?.items ?? [];
-        const items = [...(prefs.favorites ?? []).map(t => ({ ...t, fav: true })), ...mixes.slice(0, 5)];
-        if (!items.length)
-            this._list.addMenuItem(new PopupMenu.PopupMenuItem('Dê play para carregar as rádios', { reactive: false }));
-        for (const t of items) {
-            const label = `${t.fav ? '★ ' : ''}${t.title}`;
-            this._list.addAction(label.length > 48 ? `${label.slice(0, 47)}…` : label,
-                () => this._owner.start(['--play', t.id]));
-        }
-    }
-});
-
-const Indicator = GObject.registerClass(
-class Indicator extends SystemIndicator {
-    _init(owner) {
-        super._init();
-        this.name = 'aesthetic-lofi-indicator';
-        this._icon = this._addIndicator();
-        this._icon.icon_name = ICON;
-        this._icon.visible = false;
-        this.toggle = new Toggle(owner);
-        this.quickSettingsItems.push(this.toggle);
-    }
-
-    setPlaying(playing) {
-        this._icon.visible = playing;
-    }
-});
-
-export class LofiToggle {
-    enable() {
-        if (!GLib.file_test(PLAYER, GLib.FileTest.EXISTS))
-            return; // app não instalado: botão escondido
-        this._indicator = new Indicator(this);
-        Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
+const Block = GObject.registerClass(
+class Block extends PanelMenu.Button {
+    _init() {
+        super._init(0.5, 'Ubuntu Style');
+        this.add_style_class_name('aesthetic-block');
+        const box = new St.BoxLayout({ style_class: 'aesthetic-block-box' });
+        this._icon = new St.Icon({ icon_name: 'audio-x-generic-symbolic', style_class: 'system-status-icon' });
+        this._title = new St.Label({ y_align: Clutter.ActorAlign.CENTER, visible: false, style_class: 'aesthetic-block-title' });
+        box.add_child(this._icon);
+        box.add_child(this._title);
+        this.add_child(box);
+        this._buildMenu();
         this._cancel = new Gio.Cancellable();
         Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START,
             null, BUS_NAME, OBJ, IFACE, this._cancel, (_o, res) => {
@@ -117,62 +65,165 @@ export class LofiToggle {
                 } catch {
                     return;
                 }
-                this._proxyIds = [
-                    this._proxy.connect('g-properties-changed', () => this._sync()),
-                    this._proxy.connect('notify::g-name-owner', () => this._sync()),
-                ];
+                this._proxy.connectObject('g-properties-changed', () => this._sync(),
+                    'notify::g-name-owner', () => this._sync(), this);
                 this._sync();
             });
     }
 
-    disable() {
-        this._cancel?.cancel();
-        this._proxyIds?.forEach(id => this._proxy.disconnect(id));
-        this._indicator?.quickSettingsItems.forEach(i => i.destroy());
-        this._indicator?.destroy();
-        this._indicator = this._proxy = this._proxyIds = this._cancel = null;
+    _buildMenu() {
+        // Tocando agora
+        const now = new PopupMenu.PopupBaseMenuItem({ activate: false, style_class: 'aesthetic-now' });
+        const col = new St.BoxLayout({ vertical: true, x_expand: true, style: 'spacing: 6px;' });
+        this._nowTitle = new St.Label({ text: 'Nada tocando', style_class: 'aesthetic-now-title' });
+        this._nowChannel = new St.Label({ text: 'Escolha uma categoria', style_class: 'aesthetic-now-channel' });
+        const controls = new St.BoxLayout({ x_align: Clutter.ActorAlign.CENTER, style: 'spacing: 12px;' });
+        const button = (icon, cb) => {
+            const b = new St.Button({ style_class: 'icon-button', can_focus: true,
+                child: new St.Icon({ icon_name: icon, icon_size: 16 }) });
+            b.connect('clicked', cb);
+            return b;
+        };
+        controls.add_child(button('media-skip-backward-symbolic', () => this._call('Previous')));
+        this._playBtnWidget = button('media-playback-start-symbolic', () => this._playPause());
+        this._playBtn = this._playBtnWidget.child;
+        controls.add_child(this._playBtnWidget);
+        controls.add_child(button('media-skip-forward-symbolic', () => this._call('Next')));
+        controls.add_child(button('media-playback-stop-symbolic', () => this._call('Stop')));
+        const volRow = new St.BoxLayout({ style: 'spacing: 8px;' });
+        volRow.add_child(new St.Icon({ icon_name: 'audio-volume-medium-symbolic', icon_size: 16 }));
+        this._slider = new Slider(readPrefs().volume ?? 0.6);
+        this._slider.x_expand = true;
+        this._slider.connectObject('notify::value', () => !this._syncing && this._setVolume(this._slider.value), this);
+        volRow.add_child(this._slider);
+        col.add_child(this._nowTitle);
+        col.add_child(this._nowChannel);
+        col.add_child(controls);
+        col.add_child(volRow);
+        now.add_child(col);
+        this._lofiSection = new PopupMenu.PopupMenuSection();
+        this._lofiSection.addMenuItem(now);
+
+        this._categories = new PopupMenu.PopupSubMenuMenuItem('Categorias', true);
+        this._categories.icon.icon_name = 'view-list-symbolic';
+        for (const [id, name] of CATEGORIES)
+            this._categories.menu.addAction(name, () => this._start(['--category', id]));
+        this._lofiSection.addMenuItem(this._categories);
+        this._favorites = new PopupMenu.PopupSubMenuMenuItem('Favoritos', true);
+        this._favorites.icon.icon_name = 'starred-symbolic';
+        this._lofiSection.addMenuItem(this._favorites);
+        this.menu.addMenuItem(this._lofiSection);
+
+        this._lofiOff = new PopupMenu.PopupMenuItem('Lofi removido — ativar no app');
+        this._lofiOff.connect('activate', () => spawn(['gjs', '-m', APP]));
+        this.menu.addMenuItem(this._lofiOff);
+
+        // Visual
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Visual'));
+        this._switches = {};
+        for (const [part, label] of VISUAL) {
+            const item = new PopupMenu.PopupSwitchMenuItem(label, false);
+            item.connect('toggled', (_i, on) => spawn(['gjs', '-m', APP, '--set', part, on ? 'on' : 'off']));
+            this._switches[part] = item;
+            this.menu.addMenuItem(item);
+        }
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction('Abrir Ubuntu Style', () => spawn(['gjs', '-m', APP]), 'preferences-system-symbolic');
+
+        this.menu.connect('open-state-changed', (_m, open) => open && this._refreshMenu());
     }
 
-    _prop(name) {
-        return this._proxy?.get_cached_property(name)?.recursiveUnpack();
+    async _refreshMenu() {
+        const prefs = readPrefs();
+        this._favorites.menu.removeAll();
+        const favs = prefs.favorites ?? [];
+        if (!favs.length)
+            this._favorites.menu.addMenuItem(new PopupMenu.PopupMenuItem('Nenhum favorito', { reactive: false }));
+        for (const t of favs)
+            this._favorites.menu.addAction(shorten(t.title ?? t.id, 40), () => this._start([t.live ? '--live' : '--play', t.id]));
+        this._lofiSection.actor.visible = !prefs.disabled;
+        this._lofiOff.visible = !!prefs.disabled;
+        // Estado do visual vem do app (mesma lógica de backup).
+        const p = spawn(['gjs', '-m', APP, '--state']);
+        if (!p)
+            return;
+        try {
+            const [out] = await p.communicate_utf8_async(null, null);
+            const st = JSON.parse(out);
+            for (const [part] of VISUAL) {
+                const sw = this._switches?.[part];
+                if (!sw)
+                    return; // bloco destruído enquanto esperava
+                sw.setToggleState(!!st[part]);
+                sw.setSensitive(st[part] !== null);
+            }
+        } catch {}
     }
 
     _sync() {
-        const t = this._indicator?.toggle;
-        if (!t)
-            return;
         const running = !!this._proxy?.g_name_owner;
-        const status = running ? this._prop('PlaybackStatus') : 'Stopped';
-        const title = running ? this._prop('Metadata')?.['xesam:title'] : null;
-        t.checked = status === 'Playing';
-        t.subtitle = title ?? (status === 'Paused' ? 'Pausado' : null);
-        this._indicator.setPlaying(status === 'Playing');
-        const vol = this._prop('Volume');
-        if (running && typeof vol === 'number')
-            t.setVolume(vol);
+        const get = n => this._proxy?.get_cached_property(n)?.recursiveUnpack();
+        const status = running ? get('PlaybackStatus') : 'Stopped';
+        const title = running ? get('Metadata')?.['xesam:title'] : null;
+        const channel = running ? get('Metadata')?.['xesam:artist']?.[0] : null;
+        const playing = status === 'Playing';
+        this._title.text = title ? shorten(title, MAX_TITLE) : '';
+        this._title.visible = !!title && status !== 'Stopped';
+        this._icon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
+        this._playBtn.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        this._nowTitle.text = title ? shorten(title, 44) : 'Nada tocando';
+        this._nowChannel.text = channel ?? (running ? 'Carregando…' : 'Escolha uma categoria');
+        const vol = get('Volume');
+        if (running && typeof vol === 'number') {
+            this._syncing = true;
+            this._slider.value = vol;
+            this._syncing = false;
+        }
     }
 
-    start(args) {
+    _start(args) {
         spawn(['gjs', '-m', PLAYER, ...args]);
     }
 
-    call(method) {
+    _call(method) {
         if (this._proxy?.g_name_owner)
             this._proxy.call(method, null, Gio.DBusCallFlags.NONE, -1, null, null);
     }
 
-    playPause() {
+    _playPause() {
         if (this._proxy?.g_name_owner)
-            this.call('PlayPause');
+            this._call('PlayPause');
         else
-            this.start(['--resume']);
+            this._start(['--resume']);
     }
 
-    setVolume(v) {
-        if (this._proxy?.g_name_owner) {
-            this._proxy.call('org.freedesktop.DBus.Properties.Set',
-                new GLib.Variant('(ssv)', [IFACE, 'Volume', new GLib.Variant('d', v)]),
-                Gio.DBusCallFlags.NONE, -1, null, null);
-        }
+    _setVolume(v) {
+        if (!this._proxy?.g_name_owner)
+            return;
+        this._proxy.call('org.freedesktop.DBus.Properties.Set',
+            new GLib.Variant('(ssv)', [IFACE, 'Volume', new GLib.Variant('d', v)]),
+            Gio.DBusCallFlags.NONE, -1, null, null);
+    }
+
+    destroy() {
+        this._cancel?.cancel();
+        this._proxy?.disconnectObject(this);
+        this._proxy = null;
+        this._switches = null;
+        super.destroy();
+    }
+});
+
+export class LofiToggle {
+    enable() {
+        if (!GLib.file_test(PLAYER, GLib.FileTest.EXISTS))
+            return; // app não instalado
+        this._block = new Block();
+        Main.panel.addToStatusArea('ubuntu-style', this._block, 0, 'right');
+    }
+
+    disable() {
+        this._block?.destroy();
+        this._block = null;
     }
 }

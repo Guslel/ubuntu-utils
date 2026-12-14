@@ -16,3 +16,10 @@
 .aesthetic-blur .app-folder-dialog {
     background-color: rgba(30, 30, 30, 0.55);
 }
+
+/* Bloco "Ubuntu Style" na barra */
+.aesthetic-block-box { spacing: 6px; }
+.aesthetic-block .aesthetic-block-title { font-size: 0.9em; }
+.aesthetic-now { min-width: 280px; }
+.aesthetic-now-title { font-weight: bold; }
+.aesthetic-now-channel { font-size: 0.9em; color: rgba(255, 255, 255, 0.6); }
