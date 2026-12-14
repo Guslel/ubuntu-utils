@@ -58,6 +58,8 @@ class Player {
         this._status = 'Stopped';
         this._idleId = 0;
         this._token = 0;
+        this._req = 0;
+        this._fails = 0;
 
         GLib.set_application_name('Ubuntu Style Lofi');
         Gst.init(null);
@@ -114,9 +116,8 @@ class Player {
     get CanControl() { return true; }
     get Volume() { return this._prefs.volume; }
     set Volume(v) {
-        this._prefs.volume = Math.min(1, Math.max(0, v));
+        this._savePrefs({ volume: Math.min(1, Math.max(0, v)) });
         this._bin.volume = this._prefs.volume;
-        this._lofi.savePrefs(this._prefs);
         this._changed('Volume', new GLib.Variant('d', this._prefs.volume));
     }
     get Metadata() {
@@ -170,11 +171,16 @@ class Player {
     SetPosition() {}
 
     OpenUri(uri) {
-        this._handle(uri).catch(e => printerr(`lofi: ${e.message}`));
+        this._handle(uri).catch(e => {
+            printerr(`lofi: ${e.message}`);
+            if (this._status === 'Stopped')
+                this.Stop();
+        });
     }
 
     // ---- lógica ----
     async _handle(uri) {
+        const req = ++this._req;
         if (!uri.startsWith('lofi:')) {
             this._queue = [{ id: null, title: GLib.path_get_basename(uri), channel: '', uri }];
             return this._playIndex(0);
@@ -184,20 +190,25 @@ class Player {
             return;
         }
         await this._lofi.ensureYtDlp();
+        if (req !== this._req)
+            return;
         const [kind, arg] = uri.slice(5).split('/');
         const category = kind === 'category' ? arg : this._prefs.category;
         const items = await this._lofi.catalog(category, { live: false });
+        if (req !== this._req)
+            return;
         const shuffled = items.slice().sort(() => Math.random() - 0.5);
         let first = null;
         const wanted = kind === 'track' || kind === 'live' ? arg : (kind === 'resume' ? this._prefs.lastId : null);
         if (wanted) {
             const lives = kind === 'live' ? await this._lofi.catalog(category, { live: true }) : [];
-            first = [...this._prefs.favorites, ...lives, ...items].find(t => t.id === wanted) ??
+            if (req !== this._req)
+                return;
+            first = [...this._lofi.loadPrefs().favorites, ...lives, ...items].find(t => t.id === wanted) ??
                 { id: wanted, title: wanted, channel: '', live: kind === 'live' };
         }
         this._queue = first ? [first, ...shuffled.filter(t => t.id !== first.id)] : shuffled;
-        this._prefs.category = CATEGORIES.some(c => c.id === category) ? category : 'lofi';
-        this._lofi.savePrefs(this._prefs);
+        this._savePrefs({ category: CATEGORIES.some(c => c.id === category) ? category : 'lofi' });
         if (!this._queue.length)
             throw new Error('Sem músicas: verifique a internet');
         await this._playIndex(0);
@@ -217,15 +228,20 @@ class Player {
             this._bin.uri = uri;
             this._bin.set_state(Gst.State.PLAYING);
             this._setStatus('Playing');
+            this._fails = 0;
             if (track.id) {
-                this._prefs.lastId = track.id;
-                this._lofi.savePrefs(this._prefs);
+                this._savePrefs({ lastId: track.id });
                 this._fetchArt(track, token);
             }
         } catch (e) {
             printerr(`lofi: ${e.message}`);
-            if (e instanceof SkipTrack && this._queue.length > 1 && token === this._token)
+            if (token !== this._token)
+                return;
+            this._fails++;
+            if (e instanceof SkipTrack && this._fails < this._queue.length)
                 this._playIndex((i + 1) % this._queue.length);
+            else
+                this.Stop();
         }
         this._changed('CanGoNext', new GLib.Variant('b', this.CanGoNext));
         this._changed('CanGoPrevious', new GLib.Variant('b', this.CanGoPrevious));
@@ -258,6 +274,12 @@ class Player {
                 return GLib.SOURCE_REMOVE;
             });
         }
+    }
+
+    // O app também escreve neste arquivo (favoritos): relê e muda só as chaves do player.
+    _savePrefs(changes) {
+        this._prefs = { ...this._lofi.loadPrefs(), ...changes };
+        this._lofi.savePrefs(this._prefs);
     }
 
     _changed(prop, variant) {

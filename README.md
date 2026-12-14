@@ -57,6 +57,7 @@ Desfaz o visual e remove o app, a extensão e o backup.
 gjs -m tests/test-core.js                                        # lógica do app
 gjs -m tests/test-lofi.js                                        # catálogo do lofi
 bash tests/test-player.sh                                        # player (MPRIS)
+bash tests/test-player-failures.sh                               # player: falhas e corridas
 bash tests/test-install.sh                                       # instalar/desinstalar
 bash tests/smoke-shell.sh tests/checks-panel.sh tests/checks-blur.sh tests/checks-lofi.sh   # extensão num GNOME Shell headless
 ```
