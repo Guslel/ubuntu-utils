@@ -14,19 +14,21 @@ cp -r "$SRC/app" "$SRC/extension" "$SRC/uninstall.sh" "$DEST/"
 # (o visual fica desligado até a pessoa ligar no app). O Shell carrega no próximo login.
 UUID=ubuntu-utils@ubuntu-utils
 EXT=$DATA/gnome-shell/extensions/$UUID
+[[ -d $EXT ]] && FIRST=0 || FIRST=1
 mkdir -p "$EXT"
 cp -rT "$SRC/extension/$UUID" "$EXT"
 glib-compile-schemas "$EXT/schemas"
 ENABLED=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || echo "@as []")
-if [[ $ENABLED != *"'$UUID'"* ]]; then
+if [[ $FIRST == 1 ]]; then
     K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"
     $K panel-transparent false && $K overview-blur false && $K lofi-quick-toggle true
+fi
+if [[ $ENABLED != *"'$UUID'"* ]]; then
     case "$ENABLED" in
         "@as []"|"[]") ENABLED="['$UUID']" ;;
         *) ENABLED="${ENABLED%]}, '$UUID']" ;;
     esac
     gsettings set org.gnome.shell enabled-extensions "$ENABLED"
-    FIRST=1
 fi
 chmod +x "$DEST/app/ubuntu-utils.js"
 sed "s|@EXEC@|$DEST/app/ubuntu-utils.js|" "$SRC/app/ubuntu-utils.desktop" \

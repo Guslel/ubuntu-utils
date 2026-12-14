@@ -18,7 +18,11 @@ check '[[ -f $EXT/lofi.js ]]' "extensão instalada já na instalação"
 check 'gsettings get org.gnome.shell enabled-extensions | grep -q ubuntu-utils@ubuntu-utils' "extensão ativada para o próximo login"
 check '[[ $($GS lofi-quick-toggle) == true ]]' "bloco na barra ligado sem abrir o app"
 check '[[ $($GS panel-transparent) == false && $($GS overview-blur) == false ]]' "install não aplica o visual"
+K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"
+$K panel-transparent true
+gsettings set org.gnome.shell enabled-extensions "[]"
 bash "$ROOT/install.sh" >/dev/null && check 'true' "install idempotente"
+check '[[ $($GS panel-transparent) == true ]]' "reinstalar não desliga o visual já ligado"
 check '[[ -f $T/.local/share/ubuntu-utils/uninstall.sh ]]' "uninstall.sh copiado (botão Desinstalar)"
 mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/lofi.js
 bash "$ROOT/install.sh" >/dev/null
