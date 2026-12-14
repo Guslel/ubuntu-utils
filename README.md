@@ -5,24 +5,23 @@ Deixa o Ubuntu (GNOME 48–51) com:
 - **Barra de cima transparente**, que volta ao escuro quando uma janela encosta nela (maximizada ou em tela cheia).
 - **Blur no overview** (Super / Win+A) e fundo translúcido nas pastas de apps. O blur é estático: só existe com o overview aberto.
 - **Dock central**, escondido (aparece ao passar o mouse embaixo) e 100% transparente.
-
-- **Lofi do YouTube só em áudio**, sem navegador: mixes por categoria, rádios ao vivo (opcional), favoritos, botão no menu rápido, controles de mídia do Ubuntu e volume só da música.
+- **Lofi do YouTube só em áudio**, sem navegador: mixes por categoria, rádios ao vivo (opcional), favoritos, bloco na barra de cima, controles de mídia do Ubuntu e volume só da música.
 
 Tudo por um app com janela, sem sudo e sem instalar pacotes.
 
 ## Instalar
 
+Num Ubuntu com GNOME 48 ou mais novo (Ubuntu 25.04+, incluindo o 26.04), abra o Terminal e cole:
+
 ```bash
-./install.sh
+cd /tmp && wget -qO- https://github.com/Guslel/ubuntu-utils/releases/latest/download/ubuntu-utils.tar.gz | tar xz && ./ubuntu-utils/install.sh
 ```
 
-Depois abra **Ubuntu Utils** no menu de apps e ligue as chaves.
+Depois abra **Ubuntu Utils** no menu de apps e ligue as chaves. Não precisa de sudo.
 
 **Primeira vez numa máquina:** o GNOME só carrega uma extensão nova depois de sair e entrar na sessão. O app avisa quando for preciso. O dock muda na hora.
 
-## Levar para outro Ubuntu
-
-Copie esta pasta (pendrive, zip, git) e rode `./install.sh` lá.
+Para atualizar, rode o mesmo comando de novo. Pelo código-fonte: `git clone https://github.com/Guslel/ubuntu-utils && ./ubuntu-utils/install.sh`.
 
 ## Como as chaves funcionam
 
