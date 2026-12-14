@@ -42,6 +42,7 @@ function requestFromArgs(args) {
     const val = flag => args[args.indexOf(flag) + 1];
     if (args.includes('--uri')) return val('--uri');
     if (args.includes('--play')) return `lofi:track/${val('--play')}`;
+    if (args.includes('--live')) return `lofi:live/${val('--live')}`;
     if (args.includes('--category')) return `lofi:category/${val('--category')}`;
     return 'lofi:resume';
 }
@@ -188,12 +189,12 @@ class Player {
         const items = await this._lofi.catalog(category, { live: false });
         const shuffled = items.slice().sort(() => Math.random() - 0.5);
         let first = null;
-        const wanted = kind === 'track' ? arg : (kind === 'resume' ? this._prefs.lastId : null);
-        if (wanted)
-            first = [...this._prefs.favorites, ...items].find(t => t.id === wanted) ??
-                { id: wanted, title: wanted, channel: '' };
-        if (kind === 'track' && !first.title)
-            first.title = wanted;
+        const wanted = kind === 'track' || kind === 'live' ? arg : (kind === 'resume' ? this._prefs.lastId : null);
+        if (wanted) {
+            const lives = kind === 'live' ? await this._lofi.catalog(category, { live: true }) : [];
+            first = [...this._prefs.favorites, ...lives, ...items].find(t => t.id === wanted) ??
+                { id: wanted, title: wanted, channel: '', live: kind === 'live' };
+        }
         this._queue = first ? [first, ...shuffled.filter(t => t.id !== first.id)] : shuffled;
         this._prefs.category = CATEGORIES.some(c => c.id === category) ? category : 'lofi';
         this._lofi.savePrefs(this._prefs);

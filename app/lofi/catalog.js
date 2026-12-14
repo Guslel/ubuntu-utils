@@ -188,9 +188,9 @@ export function realLofiBackends() {
     return { run: runCommand, files };
 }
 
-export function hasLiveDecoder() {
+export async function hasLiveDecoder() {
     try {
-        const Gst = imports.gi.Gst;
+        const { default: Gst } = await import('gi://Gst?version=1.0');
         if (!Gst.is_initialized())
             Gst.init(null);
         return Gst.ElementFactory.find('avdec_aac') !== null;
