@@ -10,6 +10,7 @@ ev "$BLOCK._title.visible === false && $BLOCK._playBtn.icon_name === 'media-play
 ev "$BLOCK.menu.open(), true" "abre o menu"
 pausa 1.5
 ev "$BLOCK._switches.dock !== undefined && $BLOCK._switches.panel !== undefined" "chaves do visual no menu"
+ev "$BLOCK._iconItems.length === 12 && $BLOCK._iconItems.every(i => !!i._icon?.gicon) && $BLOCK._iconItems.find(i => i.mode === 'ghost')._icon.gicon.get_file().get_basename() === 'ghost-0.svg'" "cada opção de ícone mostra o desenho antes do nome"
 ev "$BLOCK.menu.close(), true" "fecha o menu"
 
 gst-launch-1.0 -q audiotestsrc num-buffers=3000 ! audioconvert ! opusenc ! webmmux ! filesink location="$TMP/tone.webm"

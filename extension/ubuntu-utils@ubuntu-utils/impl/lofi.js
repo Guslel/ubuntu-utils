@@ -158,7 +158,9 @@ class Block extends PanelMenu.Button {
         const iconMenu = new PopupMenu.PopupSubMenuMenuItem('Ícone da música', true);
         iconMenu.icon.icon_name = 'emoji-people-symbolic';
         this._iconItems = ICON_MODES.map(([mode, label]) => {
-            const item = iconMenu.menu.addAction(label, () => this._settings.set_string('panel-icon', mode));
+            const preview = this._frames[mode]?.[0] ?? (mode === 'disc' ? this._disc
+                : Gio.ThemedIcon.new(mode === 'random' ? 'media-playlist-shuffle-symbolic' : 'audio-x-generic-symbolic'));
+            const item = iconMenu.menu.addAction(label, () => this._settings.set_string('panel-icon', mode), preview);
             item.mode = mode;
             return item;
         });
