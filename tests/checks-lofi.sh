@@ -2,9 +2,8 @@
 SET="(k, v) => $EXT.stateObj.getSettings().set_boolean(k, v)"
 BLOCK="Main.panel.statusArea['ubuntu-utils']"
 
-ev "!$BLOCK" "sem bloco com a chave desligada (padrão)"
-ev "($SET)('lofi-quick-toggle', true), true" "liga o bloco"
-pausa 0.5
+ev "!!$BLOCK" "bloco ligado por padrão"
+ev "$BLOCK.tile.get_parent() === Main.panel.statusArea.quickSettings.menu._grid" "bloco do player no menu rápido"
 ev "!!$BLOCK && $BLOCK.get_parent().get_parent() === Main.panel._rightBox" "bloco na direita da barra"
 ev "$BLOCK._title.visible === false && $BLOCK._playBtn.icon_name === 'media-playback-start-symbolic'" "parado sem player"
 ev "$BLOCK.menu.open(), true" "abre o menu"
@@ -16,12 +15,13 @@ gst-launch-1.0 -q audiotestsrc num-buffers=3000 ! audioconvert ! opusenc ! webmm
 LOFI_AUDIO_SINK=fakesink gjs -m "$XDG_DATA_HOME/ubuntu-utils/app/lofi-player.js" --uri "file://$TMP/tone.webm" >/dev/null 2>&1 &
 pausa 2
 ev "$BLOCK._title.visible === true && $BLOCK._title.text === 'tone.webm' && $BLOCK._playBtn.icon_name === 'media-playback-pause-symbolic'" "bloco acompanha o player tocando"
+ev "$BLOCK._tileTitle.text === 'tone.webm'" "tile do menu rápido acompanha o player"
 gdbus call --session -d org.mpris.MediaPlayer2.UbuntuUtilsLofi -o /org/mpris/MediaPlayer2 -m org.mpris.MediaPlayer2.Player.Stop >/dev/null
 pausa 1
 ev "$BLOCK._title.visible === false" "player fechado: bloco volta a parado"
 ev "($SET)('lofi-quick-toggle', false), true" "desliga"
 pausa 0.5
-ev "!$BLOCK" "bloco removido"
+ev "!$BLOCK && !Main.panel.statusArea.quickSettings.menu._grid.get_children().some(c => c.has_style_class_name?.('aesthetic-qs-tile'))" "bloco e tile removidos"
 ev "($SET)('lofi-quick-toggle', true), true" "religa"
 pausa 0.5
 shell_call DisableExtension "$UUID"

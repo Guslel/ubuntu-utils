@@ -10,6 +10,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
+import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuUtilsLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
@@ -57,6 +58,7 @@ class Block extends PanelMenu.Button {
         box.add_child(this._title);
         this.add_child(box);
         this._buildMenu();
+        this._buildTile();
         this._cancel = new Gio.Cancellable();
         Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START,
             null, BUS_NAME, OBJ, IFACE, this._cancel, (_o, res) => {
@@ -160,6 +162,38 @@ class Block extends PanelMenu.Button {
         } catch {}
     }
 
+    // Bloco do player dentro do menu rápido (Wi-Fi, modo avião...), abaixo dos botões.
+    _buildTile() {
+        const tile = new St.BoxLayout({ style_class: 'aesthetic-qs-tile', x_expand: true });
+        const info = new St.Button({ x_expand: true, can_focus: true, style_class: 'aesthetic-qs-info' });
+        const row = new St.BoxLayout({ style: 'spacing: 10px;' });
+        this._tileIcon = new St.Icon({ icon_name: 'audio-x-generic-symbolic', icon_size: 24, y_align: Clutter.ActorAlign.CENTER });
+        const col = new St.BoxLayout({ vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER });
+        this._tileTitle = new St.Label({ text: 'Lofi', style_class: 'aesthetic-now-title' });
+        this._tileSub = new St.Label({ text: 'Nada tocando', style_class: 'aesthetic-now-channel' });
+        col.add_child(this._tileTitle);
+        col.add_child(this._tileSub);
+        row.add_child(this._tileIcon);
+        row.add_child(col);
+        info.child = row;
+        info.connect('clicked', () => {
+            Main.panel.statusArea.quickSettings?.menu.close();
+            this.menu.open();
+        });
+        tile.add_child(info);
+        const button = (icon, cb) => {
+            const b = new St.Button({ style_class: 'icon-button', can_focus: true, y_align: Clutter.ActorAlign.CENTER,
+                child: new St.Icon({ icon_name: icon, icon_size: 16 }) });
+            b.connect('clicked', cb);
+            tile.add_child(b);
+            return b;
+        };
+        button('media-skip-backward-symbolic', () => this._call('Previous'));
+        this._tilePlay = button('media-playback-start-symbolic', () => this._playPause()).child;
+        button('media-skip-forward-symbolic', () => this._call('Next'));
+        this.tile = tile;
+    }
+
     _sync() {
         const running = !!this._proxy?.g_name_owner;
         const get = n => this._proxy?.get_cached_property(n)?.recursiveUnpack();
@@ -171,6 +205,12 @@ class Block extends PanelMenu.Button {
         this._title.visible = !!title && status !== 'Stopped';
         this._icon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
         this._playBtn.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        if (this._tileTitle) {
+            this._tileTitle.text = title ? shorten(title, 30) : 'Lofi';
+            this._tileSub.text = channel ?? (running ? 'Carregando…' : 'Nada tocando');
+            this._tilePlay.icon_name = this._playBtn.icon_name;
+            this._tileIcon.icon_name = playing ? 'media-playback-start-symbolic' : 'audio-x-generic-symbolic';
+        }
         this._nowTitle.text = title ? shorten(title, 44) : 'Nada tocando';
         this._nowChannel.text = channel ?? (running ? 'Carregando…' : 'Escolha uma categoria');
         const vol = get('Volume');
@@ -210,6 +250,7 @@ class Block extends PanelMenu.Button {
         this._proxy?.disconnectObject(this);
         this._proxy = null;
         this._switches = null;
+        this._tileTitle = null;
         super.destroy();
     }
 });
@@ -220,9 +261,15 @@ export class LofiToggle {
             return; // app não instalado
         this._block = new Block();
         Main.panel.addToStatusArea('ubuntu-utils', this._block, 0, 'right');
+        this._indicator = new QuickSettings.SystemIndicator();
+        this._indicator.quickSettingsItems.push(this._block.tile);
+        Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator, 2);
     }
 
     disable() {
+        this._indicator?.quickSettingsItems.forEach(i => i.destroy());
+        this._indicator?.destroy();
+        this._indicator = null;
         this._block?.destroy();
         this._block = null;
     }

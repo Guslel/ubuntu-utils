@@ -103,8 +103,8 @@ export class Core {
         const wasOn = this._ext.isEnabled(UUID);
         if (!wasOn) {
             // Extensão nova ou desligada: só a parte pedida começa ligada.
-            for (const k of Object.values(EXT_KEYS))
-                this._s.set(EXT_SCHEMA, k, V('b', false));
+            for (const [p, k] of Object.entries(EXT_KEYS))
+                if (p !== 'lofi') this._s.set(EXT_SCHEMA, k, V('b', false));
         }
         this._s.set(EXT_SCHEMA, EXT_KEYS[part], V('b', true));
         if (third && this._ext.isEnabled(third))

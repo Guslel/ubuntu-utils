@@ -166,6 +166,13 @@ test('lofi liga só o botão do menu rápido', () => {
     eq(f.on.has(UUID), false, 'extensão desativada sem partes');
 });
 
+test('ligar o visual com a extensão desativada não desliga o bloco da barra', () => {
+    const f = fakes();
+    f.store[EXT_SCHEMA] = { 'panel-transparent': V('b', false), 'overview-blur': V('b', false), 'lofi-quick-toggle': V('b', true) };
+    f.core.setPart('panel', true);
+    eq(f.store[EXT_SCHEMA]['lofi-quick-toggle'].unpack(), true, 'bloco continua ligado');
+});
+
 test('setAll não mexe no lofi', () => {
     const f = fakes();
     f.core.setPart('lofi', true);
