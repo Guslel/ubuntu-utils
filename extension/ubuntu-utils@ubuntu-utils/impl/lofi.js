@@ -25,10 +25,10 @@ const VISUAL = [['panel', 'Barra transparente'], ['blur', 'Blur no overview'], [
 const MAX_TITLE = 22;
 const ICON_MODES = [['random', 'Aleatório (muda a cada música)'], ['cat', 'Gatinho 8-bit'], ['disc', 'Disco girando'],
     ['eq', 'Equalizador'], ['notes', 'Notinhas'], ['cassette', 'Fita cassete'], ['ghost', 'Fantasminha'],
-    ['slime', 'Geleinha'], ['heart', 'Coração batendo'], ['frog', 'Sapinho pulando'], ['penguin', 'Pinguim gingando'],
+    ['slime', 'Geleinha'], ['heart', 'Coração batendo'], ['frog', 'Sapinho pulando'], ['penguin', 'Pinguim gingando'], ['skull', 'Caveirinha'],
     ['icon', 'Ícone normal']];
 // Ícones de 4 quadros (icons/<id>-<n>.svg, gerados por tools/gen-icons.js); o disco gira.
-const FRAME_ANIMS = ['cat', 'eq', 'notes', 'cassette', 'ghost', 'slime', 'heart', 'frog', 'penguin'];
+const FRAME_ANIMS = ['cat', 'eq', 'notes', 'cassette', 'ghost', 'slime', 'heart', 'frog', 'penguin', 'skull'];
 const ANIMATED = [...FRAME_ANIMS, 'disc'];
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');

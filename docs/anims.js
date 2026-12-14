@@ -67,5 +67,16 @@ var ANIMS = {
         px(5 + dx, 14 - (f === 0 ? 1 : 0), 2, 1, '#ffa630');
         px(9 + dx, 14 - (f === 2 ? 1 : 0), 2, 1, '#ffa630');
     } },
+    skull: { name: 'Caveirinha', frames: 4, draw(px, f) {
+        const y = 2 + [0, 0, 1, 0][f], open = f % 2 === 1, c = '#f2efe6';
+        px(5, y, 6, 1, c); px(4, y + 1, 8, 1, c); px(3, y + 2, 10, 6, c); px(4, y + 8, 8, 1, c);
+        px(4, y + 3, 3, 3, '#1b1b1b'); px(9, y + 3, 3, 3, '#1b1b1b');
+        px(5, y + 4, 1, 1, '#ff5e5e'); px(10, y + 4, 1, 1, '#ff5e5e');
+        px(7, y + 6, 2, 1, '#1b1b1b');
+        const jy = y + 9 + (open ? 1 : 0);
+        px(5, jy, 6, 2, c);
+        for (const x of [5, 7, 9]) px(x, jy, 1, 1, '#9a9488');
+        if (open) px(5, y + 9, 6, 1, '#1b1b1b');
+    } },
 };
 if (typeof module !== 'undefined') module.exports = ANIMS;
