@@ -6,6 +6,8 @@ Deixa o Ubuntu (GNOME 48–51) com:
 - **Blur no overview** (Super / Win+A) e fundo translúcido nas pastas de apps. O blur é estático: só existe com o overview aberto.
 - **Dock central**, escondido (aparece ao passar o mouse embaixo) e 100% transparente.
 
+- **Lofi do YouTube só em áudio**, sem navegador: mixes por categoria, rádios ao vivo (opcional), favoritos, botão no menu rápido, controles de mídia do Ubuntu e volume só da música.
+
 Tudo por um app com janela, sem sudo e sem instalar pacotes.
 
 ## Instalar
@@ -32,6 +34,15 @@ Cada chave liga ou desliga uma parte e guarda como ela estava antes, em `~/.conf
 
 A tela de bloqueio e o login ficam com o visual padrão do GNOME.
 
+## Lofi
+
+- Abra a página **Lofi** no app. Na primeira vez ele baixa o `yt-dlp` (cerca de 3 MB) para `~/.local/share/ubuntu-aesthetic/bin/`.
+- **Mixes** (mais de 1 hora) funcionam sem instalar nada: o áudio toca pelo GStreamer do Ubuntu.
+- **Rádios ao vivo** precisam do pacote `gstreamer1.0-libav`. O botão **Ativar** instala, pedindo sua senha uma vez.
+- A música continua com o app fechado e aparece nos controles de mídia (painel do relógio e tela de bloqueio). O processo do player só existe enquanto há música: ao parar, ou depois de 30 minutos pausado, ele se encerra.
+- **Volume só da música** no app, no menu rápido e em Configurações → Som → Níveis de volume.
+- Se o YouTube mudar e algo parar de tocar, o player atualiza o `yt-dlp` sozinho. Também dá para atualizar na página **Sobre**.
+
 ## Desinstalar
 
 ```bash
@@ -44,6 +55,8 @@ Desfaz o visual e remove o app, a extensão e o backup.
 
 ```bash
 gjs -m tests/test-core.js                                        # lógica do app
+gjs -m tests/test-lofi.js                                        # catálogo do lofi
+bash tests/test-player.sh                                        # player (MPRIS)
 bash tests/test-install.sh                                       # instalar/desinstalar
-bash tests/smoke-shell.sh tests/checks-panel.sh tests/checks-blur.sh   # extensão num GNOME Shell headless
+bash tests/smoke-shell.sh tests/checks-panel.sh tests/checks-blur.sh tests/checks-lofi.sh   # extensão num GNOME Shell headless
 ```

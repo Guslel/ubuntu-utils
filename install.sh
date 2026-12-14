@@ -9,7 +9,13 @@ APP_ID=io.github.ubuntu_aesthetic.App
 
 rm -rf "$DEST"
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
-cp -r "$SRC/app" "$SRC/extension" "$DEST/"
+cp -r "$SRC/app" "$SRC/extension" "$SRC/uninstall.sh" "$DEST/"
+# Extensão já instalada: atualiza no lugar (o Shell carrega a nova versão no próximo login).
+EXT=$DATA/gnome-shell/extensions/aesthetic@ubuntu-aesthetic
+if [[ -d $EXT ]]; then
+    cp -rT "$SRC/extension/aesthetic@ubuntu-aesthetic" "$EXT"
+    glib-compile-schemas "$EXT/schemas"
+fi
 chmod +x "$DEST/app/ubuntu-aesthetic.js"
 sed "s|@EXEC@|$DEST/app/ubuntu-aesthetic.js|" "$SRC/app/ubuntu-aesthetic.desktop" \
     > "$DATA/applications/$APP_ID.desktop"
