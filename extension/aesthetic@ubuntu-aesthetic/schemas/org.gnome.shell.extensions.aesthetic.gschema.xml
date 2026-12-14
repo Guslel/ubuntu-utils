@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.aesthetic" path="/org/gnome/shell/extensions/aesthetic/">
+    <key name="panel-transparent" type="b">
+      <default>true</default>
+      <summary>Barra de cima transparente quando nenhuma janela encosta nela</summary>
+    </key>
+    <key name="overview-blur" type="b">
+      <default>true</default>
+      <summary>Blur estático do papel de parede no overview e nas pastas de apps</summary>
+    </key>
+  </schema>
+</schemalist>

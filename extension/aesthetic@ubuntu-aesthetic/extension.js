@@ -1,0 +1,42 @@
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import { PanelTransparency } from './panel.js';
+
+// Cada parte liga/desliga ao vivo pela sua chave no GSettings.
+const PARTS = [
+    ['panel-transparent', PanelTransparency],
+];
+
+export default class AestheticExtension extends Extension {
+    enable() {
+        this._settings = this.getSettings();
+        this._parts = new Map();
+        this._settingsIds = PARTS.map(([key, Part]) => {
+            const sync = () => this._sync(key, Part);
+            sync();
+            return this._settings.connect(`changed::${key}`, sync);
+        });
+    }
+
+    disable() {
+        this._settingsIds.forEach(id => this._settings.disconnect(id));
+        for (const part of this._parts.values())
+            part.disable();
+        this._parts = null;
+        this._settingsIds = null;
+        this._settings = null;
+    }
+
+    _sync(key, Part) {
+        const want = this._settings.get_boolean(key);
+        const part = this._parts.get(key);
+        if (want && !part) {
+            const p = new Part();
+            p.enable();
+            this._parts.set(key, p);
+        } else if (!want && part) {
+            part.disable();
+            this._parts.delete(key);
+        }
+    }
+}

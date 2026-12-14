@@ -1,0 +1,13 @@
+#panel.aesthetic-transparent {
+    background-color: transparent;
+    box-shadow: none;
+}
+#panel.aesthetic-transparent .panel-button {
+    color: #eee;
+    text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.9);
+}
+#panel.aesthetic-transparent .system-status-icon,
+#panel.aesthetic-transparent .app-menu-icon > StIcon,
+#panel.aesthetic-transparent .popup-menu-arrow {
+    icon-shadow: 0px 1px 2px rgba(0, 0, 0, 0.9);
+}
