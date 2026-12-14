@@ -188,7 +188,11 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
             activatable: true });
         row.add_prefix(new Gtk.Image({ icon_name: t.live ? 'media-record-symbolic' : 'media-playback-start-symbolic' }));
         if (extra) row.add_suffix(extra);
-        row.connect('activated', () => start(args));
+        row.connect('activated', async () => {
+            if (t.live && !(await hasLiveDecoder()))
+                return toast('Esta é uma rádio ao vivo: ative "Rádios ao vivo" na seção Ao vivo');
+            start(args);
+        });
         return row;
     };
     const loadingRow = text => {
