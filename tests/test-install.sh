@@ -14,7 +14,7 @@ check 'grep -q "^Exec=$T/.local/share/ubuntu-utils/app/ubuntu-utils.js$" $T/.loc
 check '[[ -f $T/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_utils.App.svg ]]' "ícone"
 EXT=$T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils
 GS="gsettings --schemadir $EXT/schemas get org.gnome.shell.extensions.ubuntu-utils"
-check '[[ -f $EXT/lofi.js ]]' "extensão instalada já na instalação"
+check '[[ -f $EXT/$(cat $EXT/current)/lofi.js ]]' "extensão instalada já na instalação"
 check 'gsettings get org.gnome.shell enabled-extensions | grep -q ubuntu-utils@ubuntu-utils' "extensão ativada para o próximo login"
 check '[[ $($GS lofi-quick-toggle) == true ]]' "bloco na barra ligado sem abrir o app"
 check '[[ $($GS panel-transparent) == false && $($GS overview-blur) == false ]]' "install não aplica o visual"
@@ -24,9 +24,9 @@ gsettings set org.gnome.shell enabled-extensions "[]"
 bash "$ROOT/install.sh" >/dev/null && check 'true' "install idempotente"
 check '[[ $($GS panel-transparent) == true ]]' "reinstalar não desliga o visual já ligado"
 check '[[ -f $T/.local/share/ubuntu-utils/uninstall.sh ]]' "uninstall.sh copiado (botão Desinstalar)"
-mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/lofi.js
+mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js
 bash "$ROOT/install.sh" >/dev/null
-check 'grep -q LofiToggle $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/lofi.js' "reinstalar atualiza a extensão já instalada"
+check 'grep -q UbuntuUtils $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js && [[ -f $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/$(cat $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/current)/lofi.js ]]' "reinstalar atualiza a extensão já instalada"
 mkdir -p $T/.cache/ubuntu-utils && touch $T/.cache/ubuntu-utils/lofi-catalog.json
 
 bash "$ROOT/uninstall.sh" >/dev/null

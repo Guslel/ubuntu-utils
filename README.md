@@ -19,7 +19,7 @@ cd /tmp && wget -qO- https://github.com/Guslel/ubuntu-utils/releases/latest/down
 
 Depois abra **Ubuntu Utils** no menu de apps e ligue as chaves. Não precisa de sudo.
 
-**Primeira vez numa máquina:** saia e entre na sessão uma vez. Depois disso o bloco **Ubuntu Utils** (play, categorias, favoritos e visual) já aparece na barra de cima, mesmo sem abrir o app. O visual fica desligado até você ligar no app.
+**Primeira vez numa máquina:** saia e entre na sessão uma vez. Atualizações depois disso entram na hora, sem sair. Depois disso o bloco **Ubuntu Utils** (play, categorias, favoritos e visual) já aparece na barra de cima, mesmo sem abrir o app. O visual fica desligado até você ligar no app.
 
 Para atualizar, rode o mesmo comando de novo. Pelo código-fonte: `git clone https://github.com/Guslel/ubuntu-utils && ./ubuntu-utils/install.sh`.
 

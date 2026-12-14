@@ -22,8 +22,7 @@ shift
 
 EXT_DIR="$XDG_DATA_HOME/gnome-shell/extensions/$UUID"
 mkdir -p "$EXT_DIR" "$HOME"
-cp -r "$ROOT/extension/$UUID/." "$EXT_DIR/"
-glib-compile-schemas "$EXT_DIR/schemas"
+bash "$ROOT/extension/deploy.sh" "$ROOT/extension/$UUID" "$EXT_DIR"
 mkdir -p "$XDG_DATA_HOME/ubuntu-utils" && cp -r "$ROOT/app" "$XDG_DATA_HOME/ubuntu-utils/"
 
 LOG="$TMP/shell.log"

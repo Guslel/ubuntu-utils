@@ -203,8 +203,7 @@ export function realBackends(appDir) {
         },
         install: src => {
             GLib.mkdir_with_parents(extDir, 0o755);
-            run(['cp', '-rT', src, extDir]);
-            run(['glib-compile-schemas', GLib.build_filenamev([extDir, 'schemas'])]);
+            run(['bash', GLib.build_filenamev([src, '..', 'deploy.sh']), src, extDir]);
         },
     };
 

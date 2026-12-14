@@ -11,13 +11,13 @@ rm -rf "$DEST"
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
 cp -r "$SRC/app" "$SRC/extension" "$SRC/uninstall.sh" "$DEST/"
 # Extensão: instala/atualiza sempre. Na primeira instalação ativa só o bloco na barra
-# (o visual fica desligado até a pessoa ligar no app). O Shell carrega no próximo login.
+# (o visual fica desligado até a pessoa ligar no app). Primeira vez: o Shell carrega no próximo login;
+# atualizações entram na hora (deploy.sh --reload).
 UUID=ubuntu-utils@ubuntu-utils
 EXT=$DATA/gnome-shell/extensions/$UUID
 [[ -d $EXT ]] && FIRST=0 || FIRST=1
 mkdir -p "$EXT"
-cp -rT "$SRC/extension/$UUID" "$EXT"
-glib-compile-schemas "$EXT/schemas"
+bash "$SRC/extension/deploy.sh" "$SRC/extension/$UUID" "$EXT" --reload
 ENABLED=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || echo "@as []")
 if [[ $FIRST == 1 ]]; then
     K="gsettings --schemadir $EXT/schemas set org.gnome.shell.extensions.ubuntu-utils"

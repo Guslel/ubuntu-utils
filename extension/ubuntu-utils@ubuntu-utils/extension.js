@@ -1,46 +1,30 @@
+import GLib from 'gi://GLib';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { PanelTransparency } from './panel.js';
-import { OverviewBlur } from './blur.js';
-import { LofiToggle } from './lofi.js';
-
-// Cada parte liga/desliga ao vivo pela sua chave no GSettings.
-const PARTS = [
-    ['panel-transparent', PanelTransparency],
-    ['overview-blur', OverviewBlur],
-    ['lofi-quick-toggle', LofiToggle],
-];
-
-export default class AestheticExtension extends Extension {
+// Carregador fixo: o código fica numa pasta com nome novo a cada atualização (arquivo "current",
+// escrito pelo deploy.sh). Pasta nova = módulo novo, então desligar e religar a extensão
+// aplica a atualização sem sair da sessão.
+export default class UbuntuUtils extends Extension {
     enable() {
-        this._settings = this.getSettings();
-        this._parts = new Map();
-        this._settingsIds = PARTS.map(([key, Part]) => {
-            const sync = () => this._sync(key, Part);
-            sync();
-            return this._settings.connect(`changed::${key}`, sync);
-        });
+        let dir = 'impl';
+        try {
+            const [, b] = GLib.file_get_contents(`${this.path}/current`);
+            const name = new TextDecoder().decode(b).trim();
+            if (/^v-\d+$/.test(name) && GLib.file_test(`${this.path}/${name}/main.js`, GLib.FileTest.EXISTS))
+                dir = name;
+        } catch {}
+        const gen = this._gen = (this._gen ?? 0) + 1;
+        import(`./${dir}/main.js`).then(({ default: Impl }) => {
+            if (gen !== this._gen)
+                return; // desligada (ou religada) enquanto carregava
+            this._impl = new Impl(this);
+            this._impl.enable();
+        }).catch(e => console.error(`ubuntu-utils: ${e.message}`));
     }
 
     disable() {
-        this._settingsIds.forEach(id => this._settings.disconnect(id));
-        for (const part of this._parts.values())
-            part.disable();
-        this._parts = null;
-        this._settingsIds = null;
-        this._settings = null;
-    }
-
-    _sync(key, Part) {
-        const want = this._settings.get_boolean(key);
-        const part = this._parts.get(key);
-        if (want && !part) {
-            const p = new Part(this._settings, this.path);
-            p.enable();
-            this._parts.set(key, p);
-        } else if (!want && part) {
-            part.disable();
-            this._parts.delete(key);
-        }
+        this._gen = (this._gen ?? 0) + 1;
+        this._impl?.disable();
+        this._impl = null;
     }
 }
