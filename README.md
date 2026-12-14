@@ -1,4 +1,4 @@
-# Ubuntu Aesthetic
+# Ubuntu Style
 
 Deixa o Ubuntu (GNOME 48–51) com:
 
@@ -14,7 +14,7 @@ Tudo por um app com janela, sem sudo e sem instalar pacotes.
 ./install.sh
 ```
 
-Depois abra **Ubuntu Aesthetic** no menu de apps e ligue as chaves.
+Depois abra **Ubuntu Style** no menu de apps e ligue as chaves.
 
 **Primeira vez numa máquina:** o GNOME só carrega uma extensão nova depois de sair e entrar na sessão. O app avisa quando for preciso. O dock muda na hora.
 

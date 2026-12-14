@@ -1,5 +1,5 @@
 #!/usr/bin/env -S gjs -m
-// Ubuntu Aesthetic: liga/desliga o visual (barra, blur, dock).
+// Ubuntu Style: liga/desliga o visual (barra, blur, dock).
 // Uso: ubuntu-aesthetic.js [--version | --off]
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -86,7 +86,7 @@ app.connect('activate', () => {
 
     const page = new Adw.PreferencesPage();
     page.add(group);
-    const header = new Adw.HeaderBar({ title_widget: new Adw.WindowTitle({ title: 'Ubuntu Aesthetic' }) });
+    const header = new Adw.HeaderBar({ title_widget: new Adw.WindowTitle({ title: 'Ubuntu Style' }) });
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     box.append(header);
     box.append(banner);
@@ -94,7 +94,7 @@ app.connect('activate', () => {
 
     const win = new Adw.ApplicationWindow({
         application: app,
-        title: 'Ubuntu Aesthetic',
+        title: 'Ubuntu Style',
         default_width: 420,
         default_height: 360,
         content: box,

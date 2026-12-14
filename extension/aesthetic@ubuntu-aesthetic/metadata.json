@@ -1,6 +1,6 @@
 {
   "uuid": "aesthetic@ubuntu-aesthetic",
-  "name": "Ubuntu Aesthetic",
+  "name": "Ubuntu Style",
   "description": "Barra de cima transparente que escurece com janela encostando e blur estático no overview e nas pastas de apps.",
   "shell-version": ["48", "49", "50", "51"],
   "session-modes": ["user"],

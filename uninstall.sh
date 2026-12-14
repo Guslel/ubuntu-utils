@@ -13,4 +13,4 @@ fi
 rm -rf "$DATA/gnome-shell/extensions/$UUID" "$DEST" "$CONF/ubuntu-aesthetic" \
     "$DATA/applications/$APP_ID.desktop" "$DATA/icons/hicolor/scalable/apps/$APP_ID.svg"
 update-desktop-database -q "$DATA/applications" 2>/dev/null || true
-echo "Ubuntu Aesthetic removido."
+echo "Ubuntu Style removido."

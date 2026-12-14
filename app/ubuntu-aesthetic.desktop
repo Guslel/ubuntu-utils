@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Ubuntu Aesthetic
+Name=Ubuntu Style
 Comment=Barra transparente, blur no overview e dock central
 Exec=@EXEC@
 Icon=io.github.ubuntu_aesthetic.App
