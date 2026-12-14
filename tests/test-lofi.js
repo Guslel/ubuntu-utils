@@ -111,6 +111,17 @@ test('favorito rejeita link inválido e não duplica', async () => {
     eq(f.lofi.loadPrefs().favorites.length, 1, 'sem duplicata');
 });
 
+test('favoritar faixa da lista ou tocando, sem rede, e desfavoritar', () => {
+    const f = fakes({ results: [] });
+    const t = { id: 'abc-_123456', title: 'Mix', channel: 'Canal', live: true, extra: 'x' };
+    eq(f.lofi.toggleFavorite(t), true, 'favoritou');
+    eq(f.lofi.isFavorite('abc-_123456'), true, 'é favorito');
+    const saved = f.lofi.loadPrefs().favorites[0];
+    eq(JSON.stringify([saved.title, saved.channel, saved.live]), '["Mix","Canal",true]', 'guarda título, canal e ao vivo');
+    eq(f.lofi.toggleFavorite(t), false, 'desfavoritou');
+    eq(f.lofi.loadPrefs().favorites.length, 0, 'removido');
+});
+
 test('categorias na ordem do design', async () => {
     eq(CATEGORIES.map(c => c.id).join(','), 'lofi,jazz,chillhop,synthwave,sleep', 'ids');
 });

@@ -121,6 +121,23 @@ export class Lofi {
         return track;
     }
 
+    isFavorite(id) {
+        return this.loadPrefs().favorites.some(f => f.id === id);
+    }
+
+    // Favorita (ou desfavorita) uma faixa já conhecida, da lista ou tocando. Devolve se ficou favorita.
+    toggleFavorite(t) {
+        if (this.isFavorite(t.id)) {
+            this.removeFavorite(t.id);
+            return false;
+        }
+        const prefs = this.loadPrefs();
+        prefs.favorites.push({ id: t.id, title: t.title ?? t.id, channel: t.channel ?? '',
+            duration: t.duration ?? null, thumb: t.thumb ?? null, live: !!t.live });
+        this.savePrefs(prefs);
+        return true;
+    }
+
     removeFavorite(id) {
         const prefs = this.loadPrefs();
         prefs.favorites = prefs.favorites.filter(f => f.id !== id);

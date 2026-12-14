@@ -4,7 +4,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 
-import { CATEGORIES, Lofi, realLofiBackends, hasLiveDecoder, runCommand, lofiEnabled, removeLofi, installLofi } from '../lofi/catalog.js';
+import { CATEGORIES, Lofi, realLofiBackends, hasLiveDecoder, runCommand, parseYouTubeId, lofiEnabled, removeLofi, installLofi } from '../lofi/catalog.js';
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.UbuntuUtilsLofi';
 const OBJ = '/org/mpris/MediaPlayer2';
@@ -77,6 +77,15 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
     controls.append(playBtn);
     controls.append(nextBtn);
     controls.append(stopBtn);
+    const nowStar = new Gtk.Button({ icon_name: 'non-starred-symbolic', tooltip_text: 'Favoritar', css_classes: ['flat', 'circular'], sensitive: false });
+    let nowTrack = null;
+    nowStar.connect('clicked', () => {
+        if (!nowTrack) return;
+        const on = lofi.toggleFavorite(nowTrack);
+        toast(on ? 'Adicionada aos favoritos' : 'Removida dos favoritos');
+        refreshStars();
+    });
+    controls.append(nowStar);
     controls.append(new Gtk.Image({ icon_name: 'audio-volume-medium-symbolic', margin_start: 8 }));
     controls.append(volume);
     info.append(title);
@@ -195,6 +204,30 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
         });
         return row;
     };
+    // Estrela de favorito nas faixas da lista; todas se atualizam juntas.
+    const stars = new Map();
+    const setStar = (b, on) => {
+        b.icon_name = on ? 'starred-symbolic' : 'non-starred-symbolic';
+        b.tooltip_text = on ? 'Remover dos favoritos' : 'Favoritar';
+    };
+    const refreshStars = () => {
+        const favs = new Set(lofi.loadPrefs().favorites.map(f => f.id));
+        for (const [b, id] of stars) setStar(b, favs.has(id));
+        if (nowTrack) setStar(nowStar, favs.has(nowTrack.id));
+        fillFavorites();
+    };
+    const starButton = t => {
+        const b = new Gtk.Button({ css_classes: ['flat'], valign: Gtk.Align.CENTER });
+        setStar(b, lofi.isFavorite(t.id));
+        stars.set(b, t.id);
+        b.connect('destroy', () => stars.delete(b));
+        b.connect('clicked', () => {
+            const on = lofi.toggleFavorite(t);
+            toast(on ? 'Adicionada aos favoritos' : 'Removida dos favoritos');
+            refreshStars();
+        });
+        return b;
+    };
     const loadingRow = text => {
         const row = new Adw.ActionRow({ title: text });
         row.add_prefix(new Adw.Spinner());
@@ -208,7 +241,7 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
             addRow(favGroup, new Adw.ActionRow({ title: 'Nenhum favorito', subtitle: 'Use o + para colar um link do YouTube' }));
         for (const t of favs) {
             const del = new Gtk.Button({ icon_name: 'user-trash-symbolic', tooltip_text: 'Remover', css_classes: ['flat'], valign: Gtk.Align.CENTER });
-            del.connect('clicked', () => { lofi.removeFavorite(t.id); fillFavorites(); });
+            del.connect('clicked', () => { lofi.removeFavorite(t.id); refreshStars(); });
             addRow(favGroup, trackRow(t, [t.live ? '--live' : '--play', t.id], del));
         }
     };
@@ -233,7 +266,7 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
         if (!items.length)
             addRow(mixGroup, new Adw.ActionRow({ title: 'Nada encontrado', subtitle: 'Sem internet? Tente de novo mais tarde' }));
         for (const t of items)
-            addRow(mixGroup, trackRow(t, ['--play', t.id]));
+            addRow(mixGroup, trackRow(t, ['--play', t.id], starButton(t)));
         fillLive(token, cat);
     };
 
@@ -260,7 +293,7 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
         if (!lives.length)
             addRow(liveGroup, new Adw.ActionRow({ title: 'Nenhuma rádio ao vivo agora' }));
         for (const t of lives.slice(0, 8))
-            addRow(liveGroup, trackRow(t, ['--live', t.id]));
+            addRow(liveGroup, trackRow(t, ['--live', t.id], starButton(t)));
     };
 
     toggles.connect('notify::active-name', () => {
@@ -307,6 +340,10 @@ export function lofiPage({ core, appDir, toast, refreshVisual }) {
         const md = running ? (get('Metadata') ?? {}) : {};
         title.label = md['xesam:title'] ?? 'Nada tocando';
         channel.label = md['xesam:artist']?.[0] ?? (running ? 'Carregando…' : 'Escolha uma categoria e dê play');
+        const id = parseYouTubeId(md['xesam:url'] ?? '');
+        nowTrack = id ? { id, title: md['xesam:title'], channel: md['xesam:artist']?.[0], live: !!md['ubuntuutils:live'] } : null;
+        nowStar.sensitive = !!nowTrack;
+        setStar(nowStar, !!nowTrack && lofi.isFavorite(id));
         playBtn.icon_name = status === 'Playing' ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         playBtn.tooltip_text = status === 'Playing' ? 'Pausar' : 'Tocar';
         for (const b of [prevBtn, nextBtn, stopBtn]) b.sensitive = running;

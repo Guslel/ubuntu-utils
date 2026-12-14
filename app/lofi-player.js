@@ -126,6 +126,10 @@ class Player {
         if (t) {
             md['xesam:title'] = new GLib.Variant('s', t.title ?? '');
             md['xesam:artist'] = new GLib.Variant('as', [t.channel || 'Lofi']);
+            if (/^[\w-]{11}$/.test(t.id ?? '')) {
+                md['xesam:url'] = new GLib.Variant('s', `https://www.youtube.com/watch?v=${t.id}`);
+                md['ubuntuutils:live'] = new GLib.Variant('b', !!t.live);
+            }
             if (t.artUrl)
                 md['mpris:artUrl'] = new GLib.Variant('s', t.artUrl);
         }
