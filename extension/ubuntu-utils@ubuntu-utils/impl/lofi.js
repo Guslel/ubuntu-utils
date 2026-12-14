@@ -23,7 +23,13 @@ const CATEGORIES = [['lofi', 'Lofi hip hop'], ['jazz', 'Jazz lofi'], ['chillhop'
     ['synthwave', 'Synthwave'], ['sleep', 'Para dormir']];
 const VISUAL = [['panel', 'Barra transparente'], ['blur', 'Blur no overview'], ['dock', 'Dock central e oculto']];
 const MAX_TITLE = 22;
-const ICON_MODES = [['cat', 'Gatinho 8-bit dançando'], ['disc', 'Disco girando'], ['icon', 'Ícone normal']];
+const ICON_MODES = [['random', 'Aleatório (muda a cada música)'], ['cat', 'Gatinho 8-bit'], ['disc', 'Disco girando'],
+    ['eq', 'Equalizador'], ['notes', 'Notinhas'], ['cassette', 'Fita cassete'], ['ghost', 'Fantasminha'],
+    ['slime', 'Geleinha'], ['heart', 'Coração batendo'], ['frog', 'Sapinho pulando'], ['penguin', 'Pinguim gingando'],
+    ['icon', 'Ícone normal']];
+// Ícones de 4 quadros (icons/<id>-<n>.svg, gerados por tools/gen-icons.js); o disco gira.
+const FRAME_ANIMS = ['cat', 'eq', 'notes', 'cassette', 'ghost', 'slime', 'heart', 'frog', 'penguin'];
+const ANIMATED = [...FRAME_ANIMS, 'disc'];
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
@@ -70,7 +76,7 @@ class Block extends PanelMenu.Button {
         super._init(0.5, 'Ubuntu Utils');
         this._settings = settings;
         const icon = n => Gio.FileIcon.new(Gio.File.new_for_path(`${path}/icons/${n}.svg`));
-        this._catFrames = [0, 1, 2, 3].map(i => icon(`cat-${i}`));
+        this._frames = Object.fromEntries(FRAME_ANIMS.map(n => [n, [0, 1, 2, 3].map(i => icon(`${n}-${i}`))]));
         this._disc = icon('disc');
         this.add_style_class_name('aesthetic-block');
         const box = new St.BoxLayout({ style_class: 'aesthetic-block-box' });
@@ -249,7 +255,7 @@ class Block extends PanelMenu.Button {
         }
         this._title.text = title ? shorten(title, MAX_TITLE) : '';
         this._title.visible = !!title && status !== 'Stopped';
-        this._setAnimation(playing);
+        this._setAnimation(playing, title);
         this._playBtn.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         if (this._tileTitle) {
             this._tileTitle.text = title ? shorten(title, 30) : 'Lofi';
@@ -268,21 +274,32 @@ class Block extends PanelMenu.Button {
     }
 
     // Gatinho: troca 4 quadros (250 ms). Disco: uma rotação feita pela GPU. Só enquanto toca.
-    _setAnimation(playing) {
-        const mode = this._settings.get_string('panel-icon');
+    _setAnimation(playing, track) {
+        let mode = this._settings.get_string('panel-icon');
         for (const item of this._iconItems)
             item.setOrnament(item.mode === mode ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+        if (mode === 'random') {
+            // Sorteia um ícone diferente do atual a cada música nova.
+            if (!this._randPick || (track && track !== this._randTrack)) {
+                const pool = ANIMATED.filter(m => m !== this._randPick);
+                this._randPick = pool[Math.floor(Math.random() * pool.length)];
+            }
+            if (track)
+                this._randTrack = track;
+            mode = this._randPick;
+        }
         const key = playing ? mode : 'stopped';
         if (key === this._animKey)
             return;
         this._animKey = key;
         this._stopAnimation();
-        if (key === 'cat') {
+        const frames = this._frames[key];
+        if (frames) {
             let f = 0;
-            this._icon.gicon = this._catFrames[0];
+            this._icon.gicon = frames[0];
             this._frameId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
                 f = (f + 1) % 4;
-                this._icon.gicon = this._catFrames[f];
+                this._icon.gicon = frames[f];
                 return GLib.SOURCE_CONTINUE;
             });
         } else if (key === 'disc') {

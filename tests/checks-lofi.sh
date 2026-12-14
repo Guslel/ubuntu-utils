@@ -21,6 +21,12 @@ ev "$BLOCK._animKey === 'cat' && $BLOCK._frameId > 0 && $BLOCK._icon.gicon.get_f
 ev "($SET0)('panel-icon', 'disc'), true" "troca para o disco"
 pausa 0.3
 ev "$BLOCK._animKey === 'disc' && !$BLOCK._frameId && !!$BLOCK._icon.get_transition('rotation-angle-z')" "disco girando, sem timer"
+ev "($SET0)('panel-icon', 'ghost'), true" "troca para o fantasminha"
+pausa 0.3
+ev "$BLOCK._animKey === 'ghost' && $BLOCK._frameId > 0 && $BLOCK._icon.gicon.get_file().get_basename().startsWith('ghost-')" "fantasminha animando"
+ev "($SET0)('panel-icon', 'random'), true" "modo aleatório"
+pausa 0.3
+ev "(() => { const b = $BLOCK; b._setAnimation(true, 'Música A'); const a = b._animKey; b._setAnimation(true, 'Música A'); const same = b._animKey === a; b._setAnimation(true, 'Música B'); return same && b._animKey !== a && b._animKey !== 'icon' && b._animKey !== 'stopped'; })()" "aleatório: mesma música mantém, música nova troca o ícone"
 ev "($SET0)('panel-icon', 'cat'), true" "volta ao gatinho"
 ev "$BLOCK._starBtn.visible === false" "sem estrela para arquivo local (não é do YouTube)"
 ev "$BLOCK._track = { id: 'abcdefghijk', title: 'Mix X', channel: 'C', live: false }, $BLOCK._toggleStar(), true" "clica na estrela"

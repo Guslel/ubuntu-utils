@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ubuntu Utils: mais ícones animados</title>
+<style>
+  body { margin: 0; font-family: Ubuntu, system-ui, sans-serif; background: #14202c; color: #f2f2f2; }
+  main { padding: 32px; max-width: 1100px; }
+  h1 { font-weight: 500; font-size: 22px; margin: 0 0 6px; }
+  p.sub { margin: 0 0 24px; color: #e6eef2; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #1f3346; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .num { display: inline-block; min-width: 22px; color: #ffb08a; }
+  .zoom { background: #0e1822; border-radius: 10px; display: flex; justify-content: center; padding: 10px; }
+  .bar { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px 0 8px; border-radius: 99px; background: #33495e; font-size: 13px; align-self: flex-start; }
+  canvas { image-rendering: pixelated; display: block; }
+  button { font: inherit; background: #33495e; color: #fff; border: 0; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mais ícones animados para o bloco</h1>
+  <p class="sub">Cada um em tamanho real (na pílula) e ampliado. Todos trocam 4 quadros por segundo, como o gatinho, e só animam com a música tocando.
+    <button id="toggle">Pausar</button></p>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="anims.js"></script>
+<script>
+const cards = [];
+Object.entries(ANIMS).forEach(([id, a], i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2><span class="num">${i + 1}.</span>${a.name}</h2>
+    <div class="zoom"><canvas width="16" height="16" style="width:112px;height:112px"></canvas></div>
+    <div class="bar"><canvas width="16" height="16" style="width:16px;height:16px"></canvas>Lofi tocando…</div>`;
+  document.getElementById('grid').append(card);
+  cards.push({ a, ctxs: [...card.querySelectorAll('canvas')].map(c => c.getContext('2d')) });
+});
+let f = 0, playing = true;
+function render() {
+  for (const { a, ctxs } of cards) for (const c of ctxs) {
+    c.clearRect(0, 0, 16, 16);
+    a.draw((x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, playing ? f % a.frames : 0);
+  }
+}
+setInterval(() => { if (playing) f++; render(); }, 250);
+render();
+document.getElementById('toggle').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pausar' : 'Tocar'; };
+</script>
+</body>
+</html>
