@@ -1,12 +1,14 @@
 import { PanelTransparency } from './panel.js';
 import { OverviewBlur } from './blur.js';
 import { LofiToggle } from './lofi.js';
+import { TelaAbove } from './tela.js';
 
 // Cada parte liga/desliga ao vivo pela sua chave no GSettings.
 const PARTS = [
     ['panel-transparent', PanelTransparency],
     ['overview-blur', OverviewBlur],
     ['lofi-quick-toggle', LofiToggle],
+    ['tela-enabled', TelaAbove],
 ];
 
 // Código real da extensão. O extension.js só carrega esta pasta (ver deploy.sh).

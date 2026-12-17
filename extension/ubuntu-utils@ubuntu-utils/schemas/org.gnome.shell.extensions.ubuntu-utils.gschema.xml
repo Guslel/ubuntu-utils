@@ -13,6 +13,22 @@
       <default>true</default>
       <summary>Botão Lofi no menu rápido</summary>
     </key>
+    <key name="tela-enabled" type="b">
+      <default>false</default>
+      <summary>Tela flutuante ligada: a extensão cuida da janela do player</summary>
+    </key>
+    <key name="tela-pinned" type="b">
+      <default>true</default>
+      <summary>Tela flutuante: janela sempre por cima das outras</summary>
+    </key>
+    <key name="tela-sticky" type="b">
+      <default>false</default>
+      <summary>Tela flutuante: aparece em todos os espaços de trabalho</summary>
+    </key>
+    <key name="tela-geometry" type="(iiii)">
+      <default>(-1, -1, -1, -1)</default>
+      <summary>Tela flutuante: última posição e tamanho (x, y, largura, altura)</summary>
+    </key>
     <key name="panel-icon" type="s">
       <choices><choice value="random"/><choice value="cat"/><choice value="disc"/><choice value="eq"/><choice value="notes"/><choice value="cassette"/><choice value="ghost"/><choice value="slime"/><choice value="heart"/><choice value="frog"/><choice value="penguin"/><choice value="skull"/><choice value="icon"/></choices>
       <default>'cat'</default>

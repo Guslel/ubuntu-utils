@@ -1,5 +1,5 @@
 #!/usr/bin/env -S gjs -m
-// Ubuntu Utils: visual (barra, blur, dock) e lofi.
+// Ubuntu Utils: visual (barra, blur, dock), lofi e tela flutuante.
 // Uso: ubuntu-utils.js [--version | --off]
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -7,7 +7,7 @@ import System from 'system';
 
 import { Core, realBackends } from './core.js';
 
-const VERSION = '2.8.1';
+const VERSION = '2.9.0';
 const APP_ID = 'io.github.ubuntu_utils.App';
 const appDir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 
@@ -27,9 +27,14 @@ if (ARGV.includes('--state')) {
 }
 if (ARGV.includes('--set')) {
     const [part, value] = ARGV.slice(ARGV.indexOf('--set') + 1);
-    if (!['panel', 'blur', 'dock', 'lofi'].includes(part) || !['on', 'off'].includes(value)) {
-        printerr('uso: --set panel|blur|dock|lofi on|off');
+    if (!['panel', 'blur', 'dock', 'lofi', 'tela'].includes(part) || !['on', 'off'].includes(value)) {
+        printerr('uso: --set panel|blur|dock|lofi|tela on|off');
         System.exit(2);
+    }
+    if (part === 'tela') {
+        const { setLauncher, quitPlayer } = await import('./tela/common.js');
+        if (value === 'off') quitPlayer();
+        setLauncher(value === 'on', appDir);
     }
     core.setPart(part, value === 'on');
     Gio.Settings.sync();
@@ -40,6 +45,12 @@ if (ARGV.includes('--off')) {
     core.setAll(false);
     if (core.state().lofi)
         core.setPart('lofi', false);
+    if (core.state().tela) {
+        const { setLauncher, quitPlayer } = await import('./tela/common.js');
+        quitPlayer();
+        setLauncher(false, appDir);
+        core.setPart('tela', false);
+    }
     Gio.Settings.sync();
     System.exit(0);
 }
@@ -48,11 +59,13 @@ const { default: Adw } = await import('gi://Adw?version=1');
 const { default: Gtk } = await import('gi://Gtk?version=4.0');
 const { visualPage } = await import('./pages/visual.js');
 const { lofiPage } = await import('./pages/lofi.js');
+const { telaPage } = await import('./pages/tela.js');
 const { aboutPage } = await import('./pages/about.js');
 
 const SECTIONS = [
     ['visual', 'Visual', 'applications-graphics-symbolic'],
     ['lofi', 'Lofi', 'audio-x-generic-symbolic'],
+    ['tela', 'Tela flutuante', 'video-display-symbolic'],
     ['about', 'Sobre', 'help-about-symbolic'],
 ];
 
@@ -69,6 +82,7 @@ app.connect('activate', () => {
     const pages = {
         visual,
         lofi: lofiPage({ core, appDir, toast, refreshVisual: () => visual.refresh() }),
+        tela: telaPage({ core, backends, appDir, toast }),
         about: aboutPage({ version: VERSION, toast }),
     };
 

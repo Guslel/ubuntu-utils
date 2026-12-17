@@ -37,6 +37,14 @@ check '[[ -f $T/.local/share/ubuntu-utils/uninstall.sh ]]' "uninstall.sh copiado
 mkdir -p $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils && echo velho > $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js
 bash "$ROOT/install.sh" >/dev/null
 check 'grep -q UbuntuUtils $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/extension.js && [[ -f $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/$(cat $T/.local/share/gnome-shell/extensions/ubuntu-utils@ubuntu-utils/current)/lofi.js ]]' "reinstalar atualiza a extensão já instalada"
+check '[[ ! -e $T/.local/share/applications/io.github.ubuntu_utils.Tela.desktop && $($GS tela-enabled) == false ]]' "tela flutuante começa desligada e sem atalho"
+gjs -m $T/.local/share/ubuntu-utils/app/ubuntu-utils.js --set tela on
+check 'grep -q "^Exec=$T/.local/share/ubuntu-utils/app/tela/tela.js %U$" $T/.local/share/applications/io.github.ubuntu_utils.Tela.desktop && [[ $($GS tela-enabled) == true ]]' "--set tela on cria o atalho e liga a chave"
+bash "$ROOT/install.sh" >/dev/null
+check '[[ -f $T/.local/share/applications/io.github.ubuntu_utils.Tela.desktop && -x $T/.local/share/ubuntu-utils/app/tela/tela.js ]]' "reinstalar mantém a tela ligada"
+gjs -m $T/.local/share/ubuntu-utils/app/ubuntu-utils.js --set tela off
+check '[[ ! -e $T/.local/share/applications/io.github.ubuntu_utils.Tela.desktop && ! -e $T/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_utils.Tela.svg && $($GS tela-enabled) == false ]]' "--set tela off tira o atalho e o ícone"
+gjs -m $T/.local/share/ubuntu-utils/app/ubuntu-utils.js --set tela on
 mkdir -p $T/.cache/ubuntu-utils && touch $T/.cache/ubuntu-utils/lofi-catalog.json
 
 bash "$ROOT/uninstall.sh" >/dev/null
@@ -46,4 +54,5 @@ check '[[ ! -e $T/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_util
 check '[[ ! -e $T/.config/ubuntu-utils ]]' "backup removido"
 check '[[ ! -e $T/.cache/ubuntu-utils ]]' "cache removido"
 check '[[ ! -e $T/.local/share/org.gnome.Ptyxis/palettes/lofi-noite.palette ]]' "tema do terminal removido"
+check '[[ ! -e $T/.local/share/applications/io.github.ubuntu_utils.Tela.desktop && ! -e $T/.local/share/icons/hicolor/scalable/apps/io.github.ubuntu_utils.Tela.svg ]]' "atalho da tela flutuante removido"
 exit $FAIL

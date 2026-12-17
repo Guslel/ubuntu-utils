@@ -34,7 +34,7 @@ function fakes({ dock = true, shellKnows = true, backup = {}, enabled = [] } = {
         addToEnabledList: u => { log.added.push(u); on.add(u); },
         install: () => {
             log.installs++;
-            store[EXT_SCHEMA] ??= { 'panel-transparent': V('b', true), 'overview-blur': V('b', true), 'lofi-quick-toggle': V('b', false) };
+            store[EXT_SCHEMA] ??= { 'panel-transparent': V('b', true), 'overview-blur': V('b', true), 'lofi-quick-toggle': V('b', false), 'tela-enabled': V('b', false) };
         },
     };
     let saved = JSON.parse(JSON.stringify(backup));
@@ -140,9 +140,9 @@ test('state reflete real', () => {
 test('setAll(false) desliga as três partes', () => {
     const f = fakes();
     f.core.setAll(true);
-    eq(JSON.stringify(f.core.state()), '{"panel":true,"blur":true,"dock":true,"lofi":false}', 'tudo ligado');
+    eq(JSON.stringify(f.core.state()), '{"panel":true,"blur":true,"dock":true,"lofi":false,"tela":false}', 'tudo ligado');
     f.core.setAll(false);
-    eq(JSON.stringify(f.core.state()), '{"panel":false,"blur":false,"dock":false,"lofi":false}', 'tudo desligado');
+    eq(JSON.stringify(f.core.state()), '{"panel":false,"blur":false,"dock":false,"lofi":false,"tela":false}', 'tudo desligado');
     eq(f.on.has(UUID), false, 'extensão desativada');
 });
 
@@ -168,7 +168,7 @@ test('lofi liga só o botão do menu rápido', () => {
 
 test('ligar o visual com a extensão desativada não desliga o bloco da barra', () => {
     const f = fakes();
-    f.store[EXT_SCHEMA] = { 'panel-transparent': V('b', false), 'overview-blur': V('b', false), 'lofi-quick-toggle': V('b', true) };
+    f.store[EXT_SCHEMA] = { 'panel-transparent': V('b', false), 'overview-blur': V('b', false), 'lofi-quick-toggle': V('b', true), 'tela-enabled': V('b', false) };
     f.core.setPart('panel', true);
     eq(f.store[EXT_SCHEMA]['lofi-quick-toggle'].unpack(), true, 'bloco continua ligado');
 });
@@ -179,6 +179,18 @@ test('setAll não mexe no lofi', () => {
     f.core.setAll(false);
     eq(f.core.state().lofi, true, 'lofi continua');
     eq(f.on.has(UUID), true, 'extensão segue ativa pelo lofi');
+});
+
+test('tela liga só a chave dela e mantém o resto', () => {
+    const f = fakes();
+    f.core.setPart('tela', true);
+    eq(f.on.has(UUID), true, 'extensão ativa');
+    eq(f.core.state().tela, true, 'state.tela');
+    eq(f.store[EXT_SCHEMA]['panel-transparent'].unpack(), false, 'barra não liga junto');
+    f.core.setAll(false);
+    eq(f.core.state().tela, true, 'setAll não mexe na tela');
+    f.core.setPart('tela', false);
+    eq(f.on.has(UUID), false, 'extensão desativada sem partes');
 });
 
 let fail = 0;

@@ -6,6 +6,7 @@ Deixa o Ubuntu (GNOME 48–51) com:
 - **Blur no overview** (Super / Win+A) e fundo translúcido nas pastas de apps. O blur é estático: só existe com o overview aberto.
 - **Dock central**, escondido (aparece ao passar o mouse embaixo) e 100% transparente.
 - **Lofi do YouTube só em áudio**, sem navegador: mixes por categoria, rádios ao vivo (opcional), favoritos, bloco na barra de cima, controles de mídia do Ubuntu e volume só da música.
+- **Tela flutuante**: uma janelinha para vídeos do YouTube que fica por cima das outras. Cole o link e pronto, com fila, recentes e transparência. Liga e desliga no app, e o componente de vídeo só é baixado se você quiser.
 - **Tema Lofi Noite para o terminal** (Ptyxis), com as cores do lofi e 15% de transparência. Só vira o tema ativo se o terminal ainda estiver no padrão do Ubuntu; senão, escolha em ☰ → Preferências → Perfil → Paleta.
 
 Tudo por um app com janela, sem sudo e sem instalar pacotes.
@@ -45,21 +46,34 @@ A tela de bloqueio e o login ficam com o visual padrão do GNOME.
 - **Volume só da música** no app, no menu rápido e em Configurações → Som → Níveis de volume.
 - Se o YouTube mudar e algo parar de tocar, o player atualiza o `yt-dlp` sozinho. Também dá para atualizar na página **Sobre**.
 
+## Tela flutuante
+
+- Abra a página **Tela flutuante** no app.
+- **Componentes:** **Baixar** instala o componente de vídeo (`gir1.2-webkit-6.0`, cerca de 100 KB, porque o WebKit em si já vem no Ubuntu) e pede sua senha uma vez. O **Codec H.264** é opcional (`gstreamer1.0-libav`, o mesmo das rádios do Lofi). Sem ele alguns vídeos podem não tocar.
+- **Remover** só aparece para o que a própria página instalou e que nenhum outro programa usa. O codec nunca é removido por aqui, porque o Lofi também usa.
+- **Tela flutuante (chave):** ligada, ela aparece no menu de apps e a extensão mantém a janela por cima. Desligada, a janela fecha e o atalho some. A fila e os recentes ficam guardados.
+- **Sempre por cima** e **Em todos os espaços de trabalho** também ficam no alfinete e no menu ⋯ da janela. No Wayland quem faz isso é a extensão, então na primeira vez numa máquina pode ser preciso sair e entrar na sessão.
+- A janela abre no canto inferior direito e depois volta para onde você deixou, no mesmo tamanho.
+- Na janela: **Ctrl+V** toca o link copiado, **Ctrl+Shift+V** põe na fila, **Ctrl+T** liga/desliga "por cima", **Ctrl+↑/↓** mudam a transparência, **Ctrl+N** vai para o próximo, **Ctrl+L** mostra fila e recentes e **Ctrl+F** abre em tela cheia. A barra de cima some sozinha. Para mover a janela, arraste pela barra.
+- Ao abrir com um link do YouTube copiado, ele já começa a tocar. Ao fechar, ela guarda onde você parou para continuar depois.
+- Funciona com vídeos, shorts, lives e playlists. Vídeos que não deixam incorporar abrem na página do YouTube, só com o player. Login (Premium, por exemplo) fica salvo em `~/.local/share/ubuntu-utils/tela/`.
+
 ## Desinstalar
 
 ```bash
 ./uninstall.sh
 ```
 
-Desfaz o visual e remove o app, a extensão e o backup.
+Desfaz o visual e remove o app, a extensão e o backup. Pacotes do sistema baixados pela Tela flutuante ficam; para tirá-los, use **Remover** na página antes de desinstalar.
 
 ## Desenvolvimento
 
 ```bash
 gjs -m tests/test-core.js                                        # lógica do app
 gjs -m tests/test-lofi.js                                        # catálogo do lofi
+gjs -m tests/test-tela.js                                        # tela flutuante: links, fila
 bash tests/test-player.sh                                        # player (MPRIS)
 bash tests/test-player-failures.sh                               # player: falhas e corridas
 bash tests/test-install.sh                                       # instalar/desinstalar
-bash tests/smoke-shell.sh tests/checks-panel.sh tests/checks-blur.sh tests/checks-lofi.sh   # extensão num GNOME Shell headless
+bash tests/smoke-shell.sh tests/checks-panel.sh tests/checks-blur.sh tests/checks-lofi.sh tests/checks-tela.sh   # extensão num GNOME Shell headless
 ```

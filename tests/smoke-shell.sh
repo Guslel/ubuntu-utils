@@ -62,7 +62,7 @@ ev "!!$EXT && !$EXT.error" "extensão carregou sem erro"
 for f in "$@"; do source "$f"; done
 
 if grep -q "JS ERROR" "$LOG"; then
-    echo "not ok - JS ERROR no log do shell:"; grep -A5 "JS ERROR" "$LOG" | head -30; FAIL=1
+    echo "not ok - JS ERROR no log do shell:"; grep -B2 -A8 "JS ERROR" "$LOG" | head -40; FAIL=1
 fi
 [[ $FAIL == 0 ]] && echo "# todas as checagens passaram"
 exit $FAIL

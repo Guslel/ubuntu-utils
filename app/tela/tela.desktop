@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tela flutuante
+Comment=Vídeos do YouTube numa janelinha sempre por cima
+Exec=@EXEC@ %U
+Icon=io.github.ubuntu_utils.Tela
+Categories=AudioVideo;Video;Player;GTK;
+Keywords=youtube;video;pip;picture-in-picture;flutuante;por cima;
+StartupNotify=true
+StartupWMClass=io.github.ubuntu_utils.Tela

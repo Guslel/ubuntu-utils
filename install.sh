@@ -45,6 +45,13 @@ chmod +x "$DEST/app/ubuntu-utils.js"
 sed "s|@EXEC@|$DEST/app/ubuntu-utils.js|" "$SRC/app/ubuntu-utils.desktop" \
     > "$DATA/applications/$APP_ID.desktop"
 cp "$SRC/app/icon.svg" "$DATA/icons/hicolor/scalable/apps/$APP_ID.svg"
+# Tela flutuante: só tem atalho no menu se estiver ligada; atualiza o atalho que já existe.
+TELA=$DATA/applications/io.github.ubuntu_utils.Tela.desktop
+if [[ -f $TELA ]]; then
+    chmod +x "$DEST/app/tela/tela.js"
+    sed "s|@EXEC@|$DEST/app/tela/tela.js|" "$SRC/app/tela/tela.desktop" > "$TELA"
+    cp "$SRC/app/tela/icon.svg" "$DATA/icons/hicolor/scalable/apps/io.github.ubuntu_utils.Tela.svg"
+fi
 update-desktop-database -q "$DATA/applications" 2>/dev/null || true
 gtk-update-icon-cache -q -t "$DATA/icons/hicolor" 2>/dev/null || true
 echo "Ubuntu Utils instalado. Abra pelo menu de apps."

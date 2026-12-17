@@ -6,7 +6,7 @@ export const UUID = 'ubuntu-utils@ubuntu-utils';
 export const EXT_SCHEMA = 'org.gnome.shell.extensions.ubuntu-utils';
 export const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 export const THIRD_PARTY = { panel: 'transparent-top-bar@zhanghai.me', blur: 'blur-my-shell@aunetx' };
-const EXT_KEYS = { panel: 'panel-transparent', blur: 'overview-blur', lofi: 'lofi-quick-toggle' };
+const EXT_KEYS = { panel: 'panel-transparent', blur: 'overview-blur', lofi: 'lofi-quick-toggle', tela: 'tela-enabled' };
 
 const V = (t, v) => new GLib.Variant(t, v);
 export const DOCK_VALUES = {
@@ -35,8 +35,14 @@ export class Core {
 
     state() {
         const extOn = this._ext.isEnabled(UUID) && this._s.hasSchema(EXT_SCHEMA);
-        const key = part => extOn && this._s.get(EXT_SCHEMA, EXT_KEYS[part]).get_boolean();
-        return { panel: key('panel'), blur: key('blur'), dock: this._dockState(), lofi: key('lofi') };
+        const key = part => {
+            try {
+                return extOn && this._s.get(EXT_SCHEMA, EXT_KEYS[part]).get_boolean();
+            } catch {
+                return false; // extensão instalada é de uma versão sem essa chave
+            }
+        };
+        return { panel: key('panel'), blur: key('blur'), dock: this._dockState(), lofi: key('lofi'), tela: key('tela') };
     }
 
     setAll(on) {
